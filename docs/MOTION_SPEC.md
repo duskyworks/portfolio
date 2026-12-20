@@ -6,18 +6,20 @@
 - **Velocity deformation.** Mask SplitText characters. Enter at ±16° skewX with a directional scaleX/scaleY punch. Brake to zero skew and unit scale with `expo.out` or `back.out(2)`. Reveal labels with a short translation and opacity change.
 - **Three-axis camera.** Pair lateral travel and yaw with ±6° Z roll. Punch FOV 45° → 72° → 48°. Use `steps(1)` for hard jumps. Reserve the polygon shutter for full-plane cuts.
 - **Overlap.** Start the next action 150–250 ms before its predecessor ends with GSAP positions `"-=0.15"` through `"-=0.25"`. SnapText overlaps by 220 ms.
-- **Safety.** Maximum one or two isolated inversions per transition. The helper uses one painted frame with a 0.06 s timeout ceiling and 500 ms cooldown. Never strobe above 3 Hz or alternate bright wipes and flashes to bypass the limit. The reference's rapid cuts describe framing only. Never copy its flashing.
-- **Exit.** Always expose a Skip button and the Escape shortcut. Clear temporary overlays, flash and rig impulses immediately. Watch `prefers-reduced-motion` through `gsap.matchMedia()`. Show readable unsplit text, disable camera hits, inversion and shutter, stop drift and use native scrolling.
+- **Safety.** Use a single guarded mauve flash during the opening. The helper uses one painted frame with a 0.06 s timeout ceiling and 500 ms cooldown. Never strobe above 3 Hz or alternate bright wipes and flashes to bypass the limit. The reference's rapid cuts describe framing only. Never copy its flashing.
+- **Exit.** Always expose a Skip button and the Escape shortcut. Clear temporary overlays, flash and rig impulses immediately. Watch `prefers-reduced-motion` through `gsap.matchMedia()`. Show readable unsplit text, disable camera hits, flash and shutter, stop drift and use native scrolling.
 
 ## Landing playback
 
+Play the 3.15 second master at 0.85× speed for about 3.71 seconds of playback. Times below are elapsed seconds after the scene is ready. The flash safety timer runs in real time.
+
 | Seconds | Action |
 | --- | --- |
-| 0.00–0.50 | Calibrate the dials from 3× to 1× and reveal the latitude. |
-| 0.50–1.20 | Unfold 30 petals in 220 ms with `back.out(1.8)`, turn 90°, roll and scatter. |
-| 1.20–1.85 | Slice SYSTEMS, MESHES, GRAPHS and WORLDS with 180, 140, 110 and 85 ms slams, −18° skew and 50 ms mask overlaps. |
-| 1.85–1.95 | Use one guarded inversion, a chromatic spike and a 45° → 74° camera hit. |
-| 1.95–3.15 | Part the five slabs and fly through the dials. Reset to 48° under the black shutter and expose the hero from 2.67 s. |
+| 0.00–0.59 | Calibrate the dials and reveal the latitude. |
+| 0.59–1.41 | Unfold 30 petals, turn 90°, roll and scatter. |
+| 1.41–2.18 | Cut through SYSTEMS, MESHES, GRAPHS and WORLDS. Settle each word in about 82 ms and hold it until the next cut. |
+| 2.18–2.29 | Trigger one mauve flash, a chromatic spike and a camera hit. |
+| 2.29–3.71 | Part the five slabs, fly through the dials and reveal the hero under the shutter from 3.14 s. |
 
 Replay and an explicit switch to full motion both restart from the top. The visitor’s choice takes precedence over the OS during this visit. Escape or Skip unlocks immediately. Keep all visuals inanimate, including the optical tracking targets. Use the reference exclusively for motion timing.
 

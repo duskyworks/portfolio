@@ -1,8 +1,8 @@
-# Stark brutalist anime opening
+# DuskyWorks design system
 
 The frame is a black field with hard white geometry and precise type. Reserve pixel art for duskyworks.github.io. Avoid rounded cards and bubbly SaaS styling.
 
-## 95/5 palette
+## Palette
 
 | Token | Value | Use |
 | --- | --- | --- |
@@ -14,13 +14,25 @@ The frame is a black field with hard white geometry and precise type. Reserve pi
 
 The chapter table in `src/scene/state.ts` defines the palette. A single 450 ms power2.out tween updates the page and linear Three.js colors. Reduced motion applies the target immediately.
 
-Keep the impact accent strictly below 5% of the visible viewport, including during transitions. Keep corners at 0px. Use `.hairline`, `.hairline-top` and `.hairline-bottom` for structure. Apply `.difference` (`mix-blend-mode: difference`) to high-contrast text crossing geometry.
+Use the chapter accent sparingly against the near-black field. Use sharp corners, 1px hairlines and spacing to separate labels. Reserve high-contrast difference blending for the opening montage.
 
 ## Type
 
-- `.display` uses locally served Anton Regular in uppercase at `clamp(3.5rem, 11vw, 10rem)` and `-0.04em` tracking. Allow room for skew and overshoot.
-- `.ui` uses locally served Barlow Semi Condensed at 500 or 600, 12–13px, uppercase with 0.12em tracking. Only live mesh counts and coordinates use tabular numerals.
-- Use Barlow for descriptions with a 16px floor, 45–75ch measure where space permits and pretty wrapping. Avoid ASCII decoration. Separate labels with hairlines or 4px squares and use inline SVG arrows.
-- Use `troika-three-text` signed distance fields for future text inside WebGL. Keep accessible controls in the DOM.
+- Set the hero, chapter titles and opening montage in locally served Anton Regular. Allow room for skew and overshoot.
+- Use locally served DM Sans for the interface at 500–600 weight, 13–14px, natural case and normal spacing. Only live mesh counts and coordinates use tabular numerals.
+- Set descriptions in DM Sans at 16px or larger. Wrap long lines naturally and use inline SVG arrows.
 
-Between the hero and contact, show **OpenMesh Studio**, **Hyades**, **Amanah: The City Builders**, **Arch Linux** and **KAF Infotech AI/ML** in order. Use inanimate procedural geometry throughout. Keep the model to the right of the copy on desktop and above it in portrait layouts.
+## Chapters
+
+| Chapter | Accent | Visual |
+| --- | --- | --- |
+| 00 Rehan Shaikh and DuskyWorks | Mauve `#C49BFF` | Architectural slabs |
+| 01 OpenMesh Studio | Jade `#2EE6A6` | Image-to-3D pipeline |
+| 02 Hyades | Celestial Terracotta `#E86F4A` | Knowledge graph |
+| 03 Amanah | Golden-Hour Amber `#E8B04B` | Miniature city |
+| 04 Arch Linux | Arch Sapphire `#4CB8F5` | Five Hyprland workspaces |
+| 05 KAF Infotech | Optical Crimson `#F24C6A` | Tracked blocks |
+| 06 Skills | Electric Iris `#8B7BFF` | Nested octahedra |
+| 07 Contact | Mauve `#C49BFF` | Folded flower |
+
+Keep the geometry inanimate and procedural. Frame it to the right of the copy on desktop and above it in portrait layouts.
