@@ -48,8 +48,11 @@ export function useScroll(scope: RefObject<HTMLElement | null>, reduced: boolean
     }
   }, { scope, dependencies: [locked, reduced], revertOnUpdate: true })
 
-  return useCallback((target: HTMLElement | number, immediate = false) => {
-    if (instance.current) instance.current.scrollTo(target, { immediate, duration: 0.82 })
+  const scrollTo = useCallback((target: HTMLElement | number, immediate = false) => {
+    if (instance.current) instance.current.scrollTo(target, {
+      immediate, duration: 0.82, userData: { target: typeof target === 'number' ? undefined : target.id },
+    })
     else window.scrollTo(0, typeof target === 'number' ? target : target.offsetTop)
   }, [])
+  return { scrollTo, instance }
 }

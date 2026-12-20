@@ -1,4 +1,5 @@
 import { chapters, numberLabel } from '../scene/state'
+import { SpeedControl, type Playback } from './SpeedControl'
 
 interface Props {
   active: number
@@ -6,11 +7,11 @@ interface Props {
   playing: boolean
   toggle: () => void
   replay: () => void
-  skip: () => void
+  playback: Playback
   go: (index: number) => void
 }
 
-export function Controls({ active, reduced, playing, toggle, replay, skip, go }: Props) {
+export function Controls({ active, reduced, playing, toggle, replay, playback, go }: Props) {
   return (
     <>
       <header className="topbar ui">
@@ -30,10 +31,10 @@ export function Controls({ active, reduced, playing, toggle, replay, skip, go }:
           </svg>
           Replay
         </button>
+        <SpeedControl {...playback} />
         <button onClick={toggle} aria-pressed={!reduced} className="motion ghost">
           Motion <span>{reduced ? 'Reduced' : 'Full'}</span>
         </button>
-        {playing && <button onClick={skip} className="skip ghost">Skip <kbd>Esc</kbd></button>}
       </header>
       {!playing && <nav className="rail ui" aria-label="Chapters">
         {chapters.map(([id, name], i) =>

@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { useMotionRoot, useScroll, reducedMotion } from './motion/gsapSetup'
+import { useMotionRoot, reducedMotion } from './motion/gsapSetup'
 import { useChapters, useChapterTheme } from './motion/useChapters'
 import { DiagonalShutter } from './motion/primitives'
 import { Stage } from './scene/Stage'
 import { createScene, initialShot, pipeline, type StageControls, type PipelineStep } from './scene/state'
+import { usePlaybackSpeed } from './sections/SpeedControl'
 import { Controls } from './sections/Controls'
 import { IntroCutscene } from './sections/IntroCutscene'
 import { Portfolio } from './sections/Portfolio'
@@ -14,6 +15,7 @@ export default function App() {
   const main = useRef<HTMLElement>(null)
   const stage = useRef<StageControls>(null)
   const [state] = useState(createScene)
+  const playback = usePlaybackSpeed()
   const [detail, setDetail] = useState(0)
   const [step, setStep] = useState<PipelineStep>(pipeline[0])
   const [workspace, setWorkspace] = useState(0)
@@ -22,8 +24,7 @@ export default function App() {
   const [revealed, setRevealed] = useState(false)
   const { reduced, setOverride } = useMotionRoot(root)
   const playing = !reduced && run > 0
-  const navigate = useScroll(root, reduced, playing)
-  const active = useChapters(main, state, reduced, playing)
+  const { active, navigate } = useChapters(main, state, reduced, playing)
   useChapterTheme(root, state, active, reduced, playing)
   const finish = useCallback(() => setRun(0), [])
   const onReady = useCallback(() => setReady(true), [])
@@ -76,11 +77,11 @@ export default function App() {
           next={() => go(1)} step={step} onStep={setStep} workspace={workspace}
           shift={direction => setWorkspace(value => value + direction)} />}
       </main>
-      {playing && <IntroCutscene key={run} stage={stage} state={state} frame={root}
+      {playing && <IntroCutscene key={run} playback={playback} stage={stage} state={state} frame={root}
         onFinish={finish} onReveal={() => setRevealed(true)} ready={ready} />}
       {!playing && !reduced && active === 2 && <DiagonalShutter />}
-      <Controls active={active} playing={playing} reduced={reduced}
-        toggle={toggle} replay={replay} skip={finish} go={go} />
+      <Controls playback={playback} active={active} playing={playing} reduced={reduced}
+        toggle={toggle} replay={replay} go={go} />
     </div>
   )
 }

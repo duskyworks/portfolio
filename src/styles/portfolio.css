@@ -88,6 +88,28 @@ button:hover, a:hover { color: var(--accent); }
 }
 .ghost:hover, .ghost:focus-visible { border-color: var(--accent); }
 .motion span { color: var(--accent); border-left: var(--hairline); padding-left: 10px; }
+.intro-controls {
+  position: fixed;
+  pointer-events: auto;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  right: var(--inset);
+  display: flex;
+  gap: 10px;
+  background: var(--void);
+  z-index: 6;
+}
+.speed { position: relative; gap: 6px; }
+.speed:focus-within { outline: 1px solid var(--accent); outline-offset: 3px; }
+.speed-value { color: var(--accent); width: 3.2em; text-align: center; }
+.speed select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  font: inherit;
+  cursor: pointer;
+}
 .skip kbd { color: var(--paper); font: inherit; letter-spacing: inherit; }
 .rail {
   position: fixed;
@@ -110,6 +132,7 @@ section {
   min-height: 100svh;
   padding: calc(var(--bar) + 28px) var(--gutter) var(--bar);
 }
+#contact { min-height: 100svh; align-items: center; }
 .copy { width: 46%; transform-origin: left center; }
 .hero { padding-top: var(--bar); }
 .hero .copy { width: 49%; }
@@ -241,7 +264,7 @@ input[type=range]::-moz-range-thumb { border: 0; border-radius: 0; width: 10px; 
   .counter span::before { width: 16px; }
   .topbar .ghost { padding-inline: 9px; }
   .motion span { padding-left: 6px; }
-  .skip kbd, .topbar:has(.skip) .counter { display: none; }
+  .skip kbd { display: none; }
   .rail { display: none; }
   .baseline button { gap: 6px; }
   .pipeline button span { display: block; margin: 0; }
@@ -286,6 +309,12 @@ input[type=range]::-moz-range-thumb { border: 0; border-radius: 0; width: 10px; 
   h2.display { font-size: 9vh; }
   .copy p { margin-block: 10px; }
   .rail button { height: 28px; }
+}
+@media (max-width: 480px) {
+  .topbar .speed span:first-child, .replay svg { display: none; }
+  .topbar .ghost { padding-inline: 6px; }
+  .topbar .speed { gap: 2px; }
+  .counter { margin-right: 0; }
 }
 @media (max-width: 355px) {
   .baseline > span, .counter, .skip kbd { display: none; }

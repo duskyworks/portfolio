@@ -1,5 +1,5 @@
-import { useState, type RefObject } from 'react'
-import { gsap, ScrollTrigger, useGSAP } from './gsapSetup'
+import { useRef, useState, type RefObject } from 'react'
+import { gsap, ScrollTrigger, useGSAP, useScroll } from './gsapSetup'
 import { Color } from 'three'
 import { chapters, type SceneState } from '../scene/state'
 
@@ -28,6 +28,8 @@ export function useChapters(
   main: RefObject<HTMLElement | null>, state: SceneState, reduced: boolean, playing: boolean,
 ) {
   const [index, setIndex] = useState(0)
+  const { scrollTo, instance } = useScroll(main, reduced, playing)
+  const syncNow = useRef<() => void>(null)
 
   useGSAP(() => {
     if (playing) {
@@ -36,6 +38,7 @@ export function useChapters(
     }
     const element = main.current!
     const panels = Array.from(element.querySelectorAll('section'))
+    const contact = panels.length - 1
     let starts: number[] = []
     let current = -1
     function sync() {
@@ -44,11 +47,19 @@ export function useChapters(
       // Phone rigs occupy the upper third of each chapter, ahead of its copy.
       const portrait = innerWidth <= 760 && height > innerWidth
       const threshold = portrait && !reduced ? 0.725 : 0.53
+      const atBottom = y + height >= document.documentElement.scrollHeight - 48
+      // Lenis replaces userData on the next wheel gesture or navigation.
+      const jumping = instance.current?.isScrolling === 'smooth' && instance.current.userData.target === 'contact'
       let next = 0
-      while (starts[next + 1] <= y + height * threshold) next++
-      const offset = starts[next] - y
+      if (atBottom || jumping || starts[contact] <= y + height * 0.65) {
+        next = contact
+      } else {
+        while (next + 1 < contact && starts[next + 1] <= y + height * threshold) next++
+      }
+      const offset = atBottom || jumping ? 0 : starts[next] - y
+      const distance = height * (next === contact ? 0.65 : threshold)
       state.offset = offset
-      state.approach = reduced ? 1 : 1 - 0.52 * gsap.utils.clamp(0, 1, offset / (threshold * height))
+      state.approach = reduced ? 1 : 1 - 0.52 * gsap.utils.clamp(0, 1, offset / distance)
       if (current !== next) {
         current = next
         setIndex(next)
@@ -58,36 +69,52 @@ export function useChapters(
       starts = panels.map(panel => panel.offsetTop)
       sync()
     }
+    syncNow.current = sync
     measure()
-    const observer = new ResizeObserver(() => {
-      measure()
-      if (!reduced) ScrollTrigger.refresh()
-    })
+    let disposed = false
+    let frame = 0
+    function refresh() {
+      if (disposed || frame) return
+      frame = requestAnimationFrame(() => {
+        frame = 0
+        measure()
+        if (!reduced) ScrollTrigger.refresh()
+      })
+    }
+    const observer = new ResizeObserver(refresh)
     observer.observe(element)
+    document.fonts.ready.then(refresh)
+    window.addEventListener('resize', refresh)
+    function cleanup() {
+      disposed = true
+      syncNow.current = null
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+      window.removeEventListener('resize', refresh)
+      window.removeEventListener('scroll', sync)
+    }
     if (reduced) {
       window.addEventListener('scroll', sync, { passive: true })
-      return () => {
-        observer.disconnect()
-        window.removeEventListener('scroll', sync)
-      }
+      return cleanup
     }
     // One full-length trigger keeps the camera in sync even between text reveals.
     gsap.timeline({ scrollTrigger: {
-      trigger: element, start: 'top top', end: 'bottom bottom',
+      trigger: element, start: 'top top', end: 'max',
       onUpdate: sync, onRefresh: measure,
     } })
     panels.forEach((panel, i) => {
       const copy = panel.querySelector('.copy')
       if (!copy || i === 0) return
       gsap.timeline({ scrollTrigger: {
-        trigger: panel, start: 'top 95%', end: 'top 16%', scrub: true, invalidateOnRefresh: true,
+        trigger: panel, start: i === contact ? 'top 65%' : 'top 95%',
+        end: 'clamp(top 16%)', scrub: true, invalidateOnRefresh: true,
       } }).from(copy, {
         yPercent: 9, autoAlpha: 0, skewX: -16, scaleY: 0.84,
         scaleX: () => innerWidth <= 760 ? 0.72 : 1.06,
         ease: 'expo.out', duration: 0.76,
       })
     })
-    return () => observer.disconnect()
+    return cleanup
   }, { scope: main, dependencies: [playing, reduced], revertOnUpdate: true })
 
   useGSAP(() => {
@@ -98,5 +125,9 @@ export function useChapters(
       ease: index === 3 ? 'power2.out' : 'expo.out',
     })
   }, { scope: main, dependencies: [playing, reduced, index], revertOnUpdate: true })
-  return playing ? 0 : index
+  function navigate(target: HTMLElement | number, immediate = false) {
+    scrollTo(target, immediate)
+    syncNow.current?.()
+  }
+  return { active: playing ? 0 : index, navigate }
 }

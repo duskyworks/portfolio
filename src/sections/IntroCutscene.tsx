@@ -1,9 +1,11 @@
-import { useRef, type RefObject } from 'react'
+import { useLayoutEffect, useRef, type RefObject } from 'react'
 import { gsap, useGSAP } from '../motion/gsapSetup'
 import { closed, open, triggerImpactFlash } from '../motion/primitives'
 import type { SceneState, StageControls } from '../scene/state'
+import { SpeedControl, type Playback } from './SpeedControl'
 
 interface Props {
+  playback: Playback
   state: SceneState
   stage: RefObject<StageControls | null>
   frame: RefObject<HTMLDivElement | null>
@@ -15,14 +17,16 @@ interface Props {
 const montage = ['SYSTEMS', 'MESHES', 'GRAPHS', 'WORLDS']
 const beats = [1.2, 1.38, 1.54, 1.69]
 
-export function IntroCutscene({ state, stage, frame, onFinish, onReveal, ready }: Props) {
+export function IntroCutscene({ state, stage, frame, onFinish, onReveal, ready, playback }: Props) {
   const scope = useRef<HTMLDivElement>(null)
+  const timeline = useRef<gsap.core.Timeline>(null)
   useGSAP(() => {
     if (!ready) return
     const { shot } = state
     let cancelFlash: (() => void) | undefined
     const master = gsap.timeline({ onComplete: onFinish, defaults: { ease: 'expo.out' } })
-    master.timeScale(0.85).addLabel('calibration', 0)
+    timeline.current = master
+    master.addLabel('calibration', 0)
       .to(shot, { rings: 1, spin: 2.4, duration: 0.5 }, 0)
       .from('.init span', { y: 14, autoAlpha: 0, duration: 0.32, stagger: 0.06 }, 0)
       .set('.init', { autoAlpha: 0 }, 0.5)
@@ -62,17 +66,29 @@ export function IntroCutscene({ state, stage, frame, onFinish, onReveal, ready }
       .call(onReveal, [], 2.67)
       .to('.breach', { clipPath: open, duration: 0.48 }, 2.67)
       .to('.progress', { scaleX: 1, duration: 3.15, ease: 'none' }, 0)
-    return () => cancelFlash?.()
+    return () => {
+      timeline.current = null
+      cancelFlash?.()
+    }
   }, { scope, dependencies: [ready], revertOnUpdate: true })
 
+  // Retain the current playhead when the visitor changes speed.
+  useLayoutEffect(() => {
+    timeline.current?.timeScale(0.85 * playback.speed)
+  }, [ready, playback.speed])
+
   return (
-    <div className="cutscene" ref={scope} aria-hidden>
-      <div className="init ui"><span>Calibrating</span><span className="coordinates">19.0760° N</span></div>
-      <div className="montage difference">
+    <div className="cutscene" ref={scope}>
+      <div className="init ui" aria-hidden><span>Calibrating</span><span className="coordinates">19.0760° N</span></div>
+      <div className="montage difference" aria-hidden>
         {montage.map(word => <b className="beat display" key={word}>{word}</b>)}
       </div>
       <div className="breach shutter" />
       <div className="progress" />
+      <div className="intro-controls ui">
+        <SpeedControl {...playback} />
+        <button onClick={onFinish} className="skip ghost">Skip <kbd>Esc</kbd></button>
+      </div>
     </div>
   )
 }

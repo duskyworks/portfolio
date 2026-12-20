@@ -11,7 +11,7 @@
 
 ## Landing playback
 
-Play the 3.15 second master at 0.85× speed for about 3.71 seconds of playback. Times below are elapsed seconds after the scene is ready. The flash safety timer runs in real time.
+At the default 1x setting, the 3.15 second master runs at a time scale of 0.85 for about 3.71 seconds of playback. The speed selectors beside Replay and Skip multiply that rate by 0.5, 0.75, 1, 1.25 or 1.5 without restarting playback. The choice persists in local storage when available. Times below are elapsed seconds at 1x after the scene is ready. The flash safety timer runs in real time.
 
 | Seconds | Action |
 | --- | --- |
