@@ -10,20 +10,28 @@ import Lenis from 'lenis'
 gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText, ScrambleTextPlugin, CustomEase)
 export { gsap, useGSAP, SplitText, ScrollTrigger }
 
-const preference = '(prefers-reduced-motion: reduce)'
-export const reducedMotion = () => window.matchMedia(preference).matches
+type MotionMode = 'full' | 'reduced'
+const motionKey = 'duskyworks.motionMode'
 
-export function useMotionRoot(scope: RefObject<HTMLElement | null>) {
-  const [system, setSystem] = useState(reducedMotion)
-  const [override, setOverride] = useState<boolean>()
-  useGSAP(() => {
-    const media = gsap.matchMedia()
-    media.add({ reduce: preference, full: '(prefers-reduced-motion: no-preference)' }, ctx => {
-      setSystem(Boolean(ctx.conditions?.reduce))
-    })
-    return () => media.revert()
-  }, { scope })
-  return { reduced: override ?? system, setOverride }
+export function useMotionMode() {
+  const [motionMode, setMotionMode] = useState<MotionMode>(() => {
+    try {
+      return localStorage.getItem(motionKey) === 'reduced' ? 'reduced' : 'full'
+    } catch {
+      return 'full'
+    }
+  })
+
+  function chooseMotion(mode: MotionMode) {
+    setMotionMode(mode)
+    try {
+      localStorage.setItem(motionKey, mode)
+    } catch {
+      // Keep the manual setting for this visit when storage is unavailable.
+    }
+  }
+
+  return { motionMode, chooseMotion }
 }
 
 export function useScroll(scope: RefObject<HTMLElement | null>, reduced: boolean, locked: boolean) {

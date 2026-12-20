@@ -10,6 +10,7 @@ interface Props {
   stage: RefObject<StageControls | null>
   frame: RefObject<HTMLDivElement | null>
   onFinish: () => void
+  onReduce: () => void
   onReveal: () => void
   ready: boolean
 }
@@ -17,7 +18,7 @@ interface Props {
 const montage = ['SYSTEMS', 'MESHES', 'GRAPHS', 'WORLDS']
 const beats = [1.2, 1.38, 1.54, 1.69]
 
-export function IntroCutscene({ state, stage, frame, onFinish, onReveal, ready, playback }: Props) {
+export function IntroCutscene({ state, stage, frame, onFinish, onReduce, onReveal, ready, playback }: Props) {
   const scope = useRef<HTMLDivElement>(null)
   const timeline = useRef<gsap.core.Timeline>(null)
   useGSAP(() => {
@@ -87,6 +88,7 @@ export function IntroCutscene({ state, stage, frame, onFinish, onReveal, ready, 
       <div className="progress" />
       <div className="intro-controls ui">
         <SpeedControl {...playback} />
+        <button onClick={onReduce} className="ghost" title="Use reduced motion and skip future intros">Reduced</button>
         <button onClick={onFinish} className="skip ghost">Skip <kbd>Esc</kbd></button>
       </div>
     </div>

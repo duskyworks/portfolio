@@ -7,7 +7,7 @@
 - **Three-axis camera.** Pair lateral travel and yaw with ±6° Z roll. Punch FOV 45° → 72° → 48°. Use `steps(1)` for hard jumps. Reserve the polygon shutter for full-plane cuts.
 - **Overlap.** Start the next action 150–250 ms before its predecessor ends with GSAP positions `"-=0.15"` through `"-=0.25"`. SnapText overlaps by 220 ms.
 - **Safety.** Use a single guarded mauve flash during the opening. The helper uses one painted frame with a 0.06 s timeout ceiling and 500 ms cooldown. Never strobe above 3 Hz or alternate bright wipes and flashes to bypass the limit. The reference's rapid cuts describe framing only. Never copy its flashing.
-- **Exit.** Always expose a Skip button and the Escape shortcut. Clear temporary overlays, flash and rig impulses immediately. Watch `prefers-reduced-motion` through `gsap.matchMedia()`. Show readable unsplit text, disable camera hits, flash and shutter, stop drift and use native scrolling.
+- **Exit.** Always expose Skip, the Escape shortcut and a one-click Reduced button during playback. Clear temporary overlays, flash and rig impulses immediately. In Reduced mode, show readable unsplit text, disable camera hits, flash and shutter, stop drift and use native scrolling.
 
 ## Landing playback
 
@@ -21,7 +21,7 @@ At the default 1x setting, the 3.15 second master runs at a time scale of 0.85 f
 | 2.18–2.29 | Trigger one mauve flash, a chromatic spike and a camera hit. |
 | 2.29–3.71 | Part the five slabs, fly through the dials and reveal the hero under the shutter from 3.14 s. |
 
-Replay and an explicit switch to full motion both restart from the top. The visitor’s choice takes precedence over the OS during this visit. Escape or Skip unlocks immediately. Keep all visuals inanimate, including the optical tracking targets. Use the reference exclusively for motion timing.
+Replay and an explicit switch to full motion both restart from the top. Full motion is the default regardless of OS preferences. Remember explicit site choices across visits. Replay, Escape and Skip preserve the saved mode. Escape or Skip unlocks immediately. Keep all visuals inanimate, including the optical tracking targets. Use the reference exclusively for motion timing.
 
 ## Reference measurement
 

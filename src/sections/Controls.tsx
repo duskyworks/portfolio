@@ -25,7 +25,7 @@ export function Controls({ active, reduced, playing, toggle, replay, playback, g
           {numberLabel(active)} <span>{numberLabel(chapters.length - 1)}</span>
         </span>
         <button className="ghost replay" onClick={replay}
-          title={reduced ? 'Enable full motion and replay the intro' : 'Replay the intro'}>
+          title={reduced ? 'Play the intro once and return to reduced motion' : 'Replay the intro'}>
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
             <path d="M2.5 6a5.8 5.8 0 1 1 0 4M2 1.5V6h4.5" />
           </svg>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { useMotionRoot, reducedMotion } from './motion/gsapSetup'
+import { useMotionMode } from './motion/gsapSetup'
 import { useChapters, useChapterTheme } from './motion/useChapters'
 import { DiagonalShutter } from './motion/primitives'
 import { Stage } from './scene/Stage'
@@ -20,23 +20,24 @@ export default function App() {
   const [step, setStep] = useState<PipelineStep>(pipeline[0])
   const [workspace, setWorkspace] = useState(0)
   const [ready, setReady] = useState(false)
-  const [run, setRun] = useState(() => reducedMotion() ? 0 : 1)
+  const { motionMode, chooseMotion } = useMotionMode()
+  const [run, setRun] = useState(() => motionMode === 'full' ? 1 : 0)
   const [revealed, setRevealed] = useState(false)
-  const { reduced, setOverride } = useMotionRoot(root)
-  const playing = !reduced && run > 0
+  const playing = run > 0
+  // A one-off replay leaves the visitor's saved preference intact.
+  const reduced = !playing && motionMode === 'reduced'
   const { active, navigate } = useChapters(main, state, reduced, playing)
   useChapterTheme(root, state, active, reduced, playing)
   const finish = useCallback(() => setRun(0), [])
   const onReady = useCallback(() => setReady(true), [])
 
   useLayoutEffect(() => {
-    if (reduced) finish()
     if (!playing) return
     window.scrollTo(0, 0)
     const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') finish() }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [playing, reduced, finish])
+  }, [playing, finish])
 
   useEffect(() => {
     const previous = history.scrollRestoration
@@ -46,19 +47,21 @@ export default function App() {
 
   function replay() {
     navigate(0, true)
-    setOverride(false)
     state.offset = 0
     Object.assign(state.shot, initialShot())
     setRevealed(false)
     setRun(value => value + 1)
   }
 
+  function reduceMotion() {
+    finish()
+    chooseMotion('reduced')
+  }
+
   function toggle() {
-    if (reduced) replay()
-    else {
-      finish()
-      setOverride(true)
-    }
+    if (!reduced) return reduceMotion()
+    chooseMotion('full')
+    replay()
   }
 
   function go(index: number) {
@@ -78,7 +81,7 @@ export default function App() {
           shift={direction => setWorkspace(value => value + direction)} />}
       </main>
       {playing && <IntroCutscene key={run} playback={playback} stage={stage} state={state} frame={root}
-        onFinish={finish} onReveal={() => setRevealed(true)} ready={ready} />}
+        onFinish={finish} onReduce={reduceMotion} onReveal={() => setRevealed(true)} ready={ready} />}
       {!playing && !reduced && active === 2 && <DiagonalShutter />}
       <Controls playback={playback} active={active} playing={playing} reduced={reduced}
         toggle={toggle} replay={replay} go={go} />

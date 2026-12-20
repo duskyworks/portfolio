@@ -7,7 +7,7 @@ Use `npm ci` and `npm run dev` locally. `npm run build` checks types and writes 
 | `src/App.tsx` | Motion preference, replay lifecycle, active chapter, pipeline and workspace selection |
 | `src/config/links.ts` | Project repository links and contact address |
 | `src/sections/` | Controls, intro timeline, accessible document flow and contact links |
-| `src/motion/gsapSetup.ts` | Registered plugins, preference listener, scroll lock and Lenis |
+| `src/motion/gsapSetup.ts` | Registered plugins, saved motion mode, scroll lock and Lenis |
 | `src/motion/primitives.tsx` | Masked text, label reveals, dark shutter and guarded accent flash |
 | `src/motion/useChapters.ts` | Section bounds, scrubbed entrances, rig progress and shared accent tween |
 | `src/scene/state.ts` | Shared mutable shot parameters, chapter names and geometry counts |
@@ -26,7 +26,7 @@ Only the active rig renders with the shared shard field. Instanced geometry and 
 
 ## Controls and scroll
 
-- OS preference wins initially. The visitor can explicitly choose full or reduced motion for the current session. Replay opts into full motion from the top. Escape, Skip, reduced motion and normal completion all remove the intro lock.
+- Full motion autoplays the intro on entry. Only a saved `reduced` value in `duskyworks.motionMode` bypasses it. Manual motion choices persist independently of OS settings and playback speed. Replay plays the intro once from the top and preserves that choice. Escape, Skip, reduced motion and normal completion all remove the intro lock.
 - In full motion one Lenis instance consumes GSAP ticker seconds × 1,000. Its scroll event calls ScrollTrigger.update. Only parent timelines own triggers. Cleanup removes the ticker callback, restores lag smoothing and destroys Lenis.
 - A full-page trigger synchronizes chapter bounds, camera offset and approach with scroll. Font loading and viewport changes refresh the chapter bounds. Contact activates when its top reaches 65% of the viewport or the page reaches its final 48px. Selecting Contact on the rail activates it immediately during the Lenis scroll. Separate scrubbed timelines move the copy. Timed entry progress combines with scroll distance for the graph snap, tower rise, tiling compositor, tracking lock and flower assembly.
 - Reduced motion retains native scrolling, static chapter changes, adjustable geometry and demand rendering. It disables camera hits, animated text, grain, flashes, shutters and continuous drift.
