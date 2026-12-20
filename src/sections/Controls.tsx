@@ -1,0 +1,47 @@
+import { chapters, numberLabel } from '../scene/state'
+
+interface Props {
+  active: number
+  reduced: boolean
+  playing: boolean
+  toggle: () => void
+  replay: () => void
+  skip: () => void
+  go: (index: number) => void
+}
+
+export function Controls({ active, reduced, playing, toggle, replay, skip, go }: Props) {
+  return (
+    <>
+      <header className="topbar ui">
+        <button className="brand" onClick={() => go(0)}>
+          <svg viewBox="0 0 32 24" width="32" height="24" aria-hidden>
+            <path fill="currentColor" fillRule="evenodd" d="M0 0h22l10 10v4L22 24H0V0Zm8 6v12h11l6-6-6-6H8Z" />
+          </svg>
+          Rehan <span>DuskyWorks</span>
+        </button>
+        <span className="counter" aria-label={`Chapter ${active} of ${chapters.length - 1}`}>
+          {numberLabel(active)} <span>{numberLabel(chapters.length - 1)}</span>
+        </span>
+        <button className="ghost replay" onClick={replay}
+          title={reduced ? 'Enable full motion and replay the intro' : 'Replay the intro'}>
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
+            <path d="M2.5 6a5.8 5.8 0 1 1 0 4M2 1.5V6h4.5" />
+          </svg>
+          Replay
+        </button>
+        <button onClick={toggle} aria-pressed={!reduced} className="motion ghost">
+          Motion <span>{reduced ? 'Reduced' : 'Full'}</span>
+        </button>
+        {playing && <button onClick={skip} className="skip ghost">Skip <kbd>Esc</kbd></button>}
+      </header>
+      {!playing && <nav className="rail ui" aria-label="Chapters">
+        {chapters.map(([id, name], i) =>
+          <button key={id} aria-current={active === i ? 'location' : undefined}
+            aria-label={`${numberLabel(i)} ${name}`} title={name} onClick={() => go(i)}>
+            <span>{numberLabel(i)}</span>
+          </button>)}
+      </nav>}
+    </>
+  )
+}

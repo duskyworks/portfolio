@@ -1,0 +1,14 @@
+# DuskyWorks operating rules
+
+Codex and Antigravity share the project skills in `.agents/skills/`. Keep the sources and revisions in `skills-lock.json` synchronized. Check each target with `npx skills list --agent codex` and `npx skills list --agent antigravity`.
+
+- **Permanent visual rule — NO TASWEER / ZERO ANIMATE BEINGS.** Never depict people, human silhouettes, faces, eyes, animals or creatures, even abstractly. This covers geometry, textures, assets, shaders, SVGs, icons, UI and every animation frame. Use only inanimate architecture, procedural botanical geometry, optical reticles, typography and computational graphs. The local reference film is for timing analysis only. Never ship, embed or sample its imagery.
+- **Permanent UI rule — zero ASCII decoration.** No terminal brackets, double slashes, pipes, text art, glyph arrows or decorative text patterns anywhere, including animated states and HUD labels. Use structural CSS hairlines, square dots, sharp ghost buttons and inline SVG arrows. Use Barlow Semi Condensed for interface labels. Reserve tabular numerals for live geometry counts and coordinates.
+- Keep `src/App.tsx` responsible for the experience lifecycle. Keep renderer ownership in `src/scene/`, reusable timing and effects in `src/motion/`, content in `src/sections/`. Edit the smallest relevant module. Leave `refs/` intact.
+- Honor OS motion preferences on entry. The visitor's explicit motion setting takes priority in all layers. Preserve Replay, Skip and Escape and release the scroll lock on every exit.
+- Register GSAP plugins once in `gsapSetup.ts`. Use `useGSAP()` with a container ref as `scope`. Target refs or descendants only. Use context-safe callbacks for new deferred tweens or restart scoped timelines. Revert splits, media queries and animations and detach external listeners on unmount.
+- Animate `x`, `y`, `scaleX`, `scaleY`, `skewX`, `rotation` and `autoAlpha`. Never tween layout properties such as `top`, `left`, `width` or `height`. Reserve polygon clipping for the shutter and inversion for the guarded helper.
+- Only top-level timelines own ScrollTrigger. Drive the single Lenis instance from `gsap.ticker`. No secondary smooth-scroll RAF. Follow [motion and safety rules](docs/MOTION_SPEC.md) including live reduced-motion changes and Escape.
+- Use InstancedMesh for repeated shards and slabs. Dispose geometries, materials and render targets on unmount. R3F owns declarative resources, the component that allocates external resources owns their disposal.
+- Use [design tokens](docs/DESIGN_SYSTEM.md) and respect the [render budget](docs/ARCHITECTURE.md). Use public npm GSAP with no private registry or token. List each new raw MP4 over 25 MB in `.gitignore`.
+- Run `npx tsc --noEmit` and `npm run build`. Verify all chapters, controls, keyboard exit, reduced motion and override, FPS and a clean browser console on desktop and mobile sizes.

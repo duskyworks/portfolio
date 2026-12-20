@@ -1,0 +1,38 @@
+# DuskyWorks landing architecture
+
+Use `npm ci` and `npm run dev` locally. `npm run build` checks types and writes `dist/`. Inspect it with `npm run preview`. Vercel serves the SPA entry for client routes and caches hashed assets under `/assets/` for one year. Reference footage stays outside the deployment.
+
+| Path | Responsibility |
+| --- | --- |
+| `src/App.tsx` | Motion preference, replay lifecycle, active chapter, pipeline and workspace selection |
+| `src/config/links.ts` | Project repository links and contact address |
+| `src/sections/` | Controls, intro timeline, accessible document flow and contact links |
+| `src/motion/gsapSetup.ts` | Registered plugins, preference listener, scroll lock and Lenis |
+| `src/motion/primitives.tsx` | Masked text, label reveals, dark shutter and guarded inversion |
+| `src/motion/useChapters.ts` | Section bounds, scrubbed entrances and rig progress |
+| `src/scene/state.ts` | Shared mutable shot parameters, chapter names and geometry counts |
+| `src/scene/Stage.tsx` | Persistent canvas, perspective camera, HUD layer and post-processing |
+| `src/scene/Structures.tsx` | Counter-rotating dials, shader-detailed slabs and 320 instanced shards |
+| `src/scene/OutlinedInstances.tsx` | Shared renderer for repeated solids and one batched outline draw |
+| `src/scene/ProceduralFlower.tsx` | Folded petal geometry, assembly, shatter and finale drift |
+| `src/scene/ProcessRigs.tsx` | Image-to-3D pipeline, graph, tower, Wayland and tracking rigs |
+| `src/styles/` | Shared tokens, full-screen composition and portrait layout |
+
+## Render lifecycle
+
+One React Three Fiber canvas stays mounted across all seven chapters. The first camera frame releases the calibration timeline. GSAP writes to a stable scene object, and the camera consumes that pose before each frame. Intro actions animate `state.shot` directly and call the Stage ref for the chromatic spike. The view offset centers the intro and aligns later rigs with the right column or the upper portrait area.
+
+Only the active rig renders with the shared shard field. Instanced geometry and transformed EdgesGeometry outlines use two draws per batch. R3F disposes declarative resources. The components that create external geometry dispose it on replacement and unmount. EffectComposer owns its buffers and pass cleanup. Two-sample MSAA feeds chromatic aberration, soft-light noise and vignette. Keep Three.js and its types on r182 while Fiber 9.8.2 constructs THREE.Clock.
+
+## Controls and scroll
+
+- OS preference wins initially. The visitor can explicitly choose full or reduced motion for the current session. Replay opts into full motion from the top. Escape, Skip, reduced motion and normal completion all remove the intro lock.
+- In full motion one Lenis instance consumes GSAP ticker seconds × 1,000. Its scroll event calls ScrollTrigger.update. Only parent timelines own triggers. Cleanup removes the ticker callback, restores lag smoothing and destroys Lenis.
+- A full-page trigger synchronizes chapter bounds, camera offset and approach with scroll. Separate scrubbed timelines move the copy. Timed entry progress combines with scroll distance for the graph snap, tower rise, tiling compositor, tracking lock and flower assembly.
+- Reduced motion retains native scrolling, static chapter changes, adjustable geometry and demand rendering. It disables camera hits, animated text, grain, inversions, shutters and continuous drift.
+- The OpenMesh sample switches between a flat projection, a reconstruction point cloud and an adjustable mesh. The indexed knot ranges from 500 × 100 to 250 × 100 segments. The slider reports buffer vertices and indexed triangles. The wire overlay samples every fifth isoline to prevent white saturation on small screens. Tracking labels project all eight corners of each moving block.
+- Five instanced windows wrap around a continuous horizontal track. Prev and Next tween the slot, camera roll and chromatic offset together. Reduced motion requests one frame for the selected workspace.
+
+## Budget
+
+Target 144 FPS on capable displays, 6.94 ms per frame, DPR clamped to [1, 2] and at most 10 full-scene draws including post-processing. Clamp ambient time steps to 50 ms. Keep per-frame work outside React state. Check WebGL draws across all passes, including the slider endpoints, before increasing scene complexity.

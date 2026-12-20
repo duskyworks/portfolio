@@ -1,0 +1,359 @@
+import { useEffect, useMemo, useRef, type RefObject } from 'react'
+import { useFrame, useThree } from '@react-three/fiber'
+import {
+  BufferAttribute, BufferGeometry, Color, Group, InstancedMesh, MathUtils, Object3D,
+  TorusKnotGeometry, Vector3,
+} from 'three'
+import { OutlinedInstances } from './OutlinedInstances'
+import { meshDetail, workspaceCount, workspaceIndex, type PipelineStep, type SceneState } from './state'
+
+type Props = { state: SceneState }
+
+// Orthographic image of the same sample. Retain a small depth range for occlusion.
+const inputVertex = `
+varying vec3 surface;
+void main() {
+  surface = normal;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position.xy, position.z * .03, 1.);
+}`
+const inputFragment = `
+varying vec3 surface;
+void main() {
+  float value = max(dot(normalize(surface), normalize(vec3(-.4, .8, .5))), 0.);
+  gl_FragColor = vec4(vec3(.026 + value * .77), 1.);
+  #include <colorspace_fragment>
+}`
+
+export function MeshPipeline({ state, detail, step }: Props & { detail: number, step: PipelineStep }) {
+  const root = useRef<Group>(null)
+  const input = step === '2D Input'
+  const reconstruct = step === 'Reconstruct'
+  const level = step === 'Optimize' ? detail : 0
+  const { geometry, cloud, cage, shade } = useMemo(() => {
+    const { tubular, radial } = meshDetail(level)
+    const geometry = new TorusKnotGeometry(1.45, 0.51, tubular, radial, 2, 3)
+    // Display every fifth isoline on the real mesh to avoid subpixel line saturation.
+    const cage = new BufferGeometry()
+    const cloud = new BufferGeometry()
+    cloud.setAttribute('position', geometry.getAttribute('position'))
+    const edges: number[] = []
+    for (let i = 0; i < tubular; i++) {
+      for (let j = 0; j < radial; j++) {
+        const v = i * (radial + 1) + j
+        if (i % 5 === 0) edges.push(v, v + 1)
+        if (j % 5 === 0) edges.push(v, v + radial + 1)
+      }
+    }
+    cage.setAttribute('position', geometry.getAttribute('position'))
+    cage.setIndex(edges)
+    const shade = new Color('#84848a').lerp(new Color('#070709'), level / 10)
+    return { geometry, cloud, cage, shade }
+  }, [level])
+  useEffect(() => () => {
+    cage.dispose()
+    cloud.dispose()
+    geometry.dispose()
+  }, [geometry, cloud, cage])
+  useFrame(() => {
+    if (input) {
+      root.current!.rotation.set(0, 0, -0.09 * (1 - state.entry))
+      return
+    }
+    root.current!.rotation.set(0.45 + Math.sin(state.time * 0.25) * 0.32,
+      state.time * 0.18 + (1 - state.entry) * 1.4, -0.42)
+  })
+  return (
+    <group ref={root}>
+      {input && <>
+        <OutlinedInstances count={1} update={part => {
+          part.position.set(0, 0, -0.17)
+          part.scale.set(5.72, 5.5, 0.03)
+        }}>
+          <meshBasicMaterial color="#161619" />
+        </OutlinedInstances>
+        <mesh geometry={geometry} position-x={-0.28} scale={0.92}>
+          <shaderMaterial vertexShader={inputVertex} fragmentShader={inputFragment} />
+        </mesh>
+      </>}
+      {reconstruct && <points geometry={cloud}>
+        <pointsMaterial color="#f2f2f0" size={0.011} transparent opacity={0.62} />
+      </points>}
+      {!input && <>
+        <mesh geometry={geometry}>
+          <meshStandardMaterial color={reconstruct ? '#070709' : shade} roughness={0.59} metalness={0.3}
+            polygonOffset polygonOffsetFactor={1} polygonOffsetUnits={1} />
+        </mesh>
+        <lineSegments geometry={cage}>
+          <lineBasicMaterial color={reconstruct ? '#e8f000' : '#f2f2f0'}
+            transparent opacity={reconstruct ? 0.13 : 0.14 + level * 0.079} depthWrite={false} />
+        </lineSegments>
+      </>}
+    </group>
+  )
+}
+
+const count = 48
+const nodes = Array.from({ length: count }, (_, i) => {
+  const a = (i % 8 + Math.floor(i / 8) * 0.32) * Math.PI / 4
+  const r = 1.3 + Math.sin(Math.floor(i / 8) * Math.PI / 5) * 0.72
+  return {
+    start: new Vector3(Math.cos(i * 4) * 4.8, Math.sin(i * 7) * 4.7, Math.sin(i * 11) * 3.2),
+    end: new Vector3(Math.cos(a) * r, (Math.floor(i / 8) - 2.5) * 0.78, Math.sin(a) * r),
+  }
+})
+const links = nodes.flatMap((_, i) => {
+  const next = i % 8 === 7 ? i - 7 : i + 1
+  return i < 40 ? [i, next, i, i + 8, i, next + 8] : [i, next]
+})
+
+export function Constellation({ state }: Props) {
+  const root = useRef<Group>(null)
+  const mesh = useRef<InstancedMesh>(null)
+  const lines = useRef<BufferAttribute>(null)
+  const { graph, part, positions, ink } = useMemo(() => ({
+    graph: nodes.map(() => new Vector3()), part: new Object3D(),
+    positions: new Float32Array(links.length * 3), ink: new Color(),
+  }), [])
+  useFrame(() => {
+    const { time, entry, approach } = state
+    root.current!.rotation.set(0.31, time * 0.24, -0.35)
+    nodes.forEach(({ start, end }, i) => {
+      const v = graph[i].lerpVectors(start, end, entry * approach)
+      v.y += Math.sin(i * 1.45 + time * 0.8) * 0.14
+      v.x += Math.cos(i + time) * 0.09
+      part.position.copy(v)
+      part.rotation.set(i, i + time * 0.5, 0.15)
+      part.scale.setScalar(i % 7 ? 0.104 : 0.18)
+      part.updateMatrix()
+      mesh.current!.setMatrixAt(i, part.matrix)
+      mesh.current!.setColorAt(i, ink.set(i % 13 === 0 ? '#e8f000' : '#46464d'))
+    })
+    mesh.current!.instanceMatrix.needsUpdate = true
+    mesh.current!.instanceColor!.needsUpdate = true
+    links.forEach((node, i) => graph[node].toArray(positions, i * 3))
+    lines.current!.needsUpdate = true
+  })
+  return (
+    <group ref={root}>
+      <instancedMesh ref={mesh} args={[undefined, undefined, count]} frustumCulled={false}>
+        <octahedronGeometry />
+        <meshStandardMaterial flatShading roughness={0.65} />
+      </instancedMesh>
+      <lineSegments frustumCulled={false}>
+        <bufferGeometry>
+          <bufferAttribute ref={lines} attach="attributes-position" args={[positions, 3]} />
+        </bufferGeometry>
+        <lineBasicMaterial color="#f2f2f0" transparent opacity={0.64} />
+      </lineSegments>
+    </group>
+  )
+}
+
+const tiles = Array.from({ length: 40 }, (_, i) => {
+  const x = i % 8 - 3.5, z = Math.floor(i / 8) - 2
+  return {
+    x: x * 0.53, z: z * 0.55, delay: (x + z + 5.5) / 21,
+    height: 0.23 + (1 - Math.abs(x) / 4.5) * (1.42 + Math.sin(i * 17) * 1.28),
+  }
+})
+
+// Derive floor spacing from actual instance height so the reveals uncover
+// fixed-size facade details as the towers rise.
+const towerVertex = `
+varying vec2 panel;
+varying vec3 side;
+flat out float tile;
+void main() {
+  side = normal;
+  tile = float(gl_InstanceID);
+  panel = vec2(uv.x, uv.y * length(instanceMatrix[1].xyz));
+  gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.);
+}`
+const towerFragment = `
+varying vec2 panel;
+varying vec3 side;
+flat in float tile;
+void main() {
+  float x = panel.x;
+  float y = panel.y;
+  float ink = side.x > .5 ? .017 : .006;
+  vec3 tone = vec3(ink) * (.62 + .35 * y);
+  if (side.y > .5) tone = vec3(.083 + .025 * mod(tile, 4.));
+  else if (x > .1 && x < .9 && y > .13) {
+    if (mod(tile, 3.) == 0. && fract(x * 7.) < .14) tone += .047;
+    if (mod(tile, 3.) == 1. && fract(y * 7.) < .11) tone += .062;
+    if (mod(tile, 13.) == 0. && x < .19) tone = vec3(.807, .871, 0.);
+  }
+  gl_FragColor = vec4(tone, 1.);
+  #include <colorspace_fragment>
+}`
+
+export function City({ state }: Props) {
+  const root = useRef<Group>(null)
+  useFrame(() => {
+    root.current!.rotation.set(0.58, -0.74 + Math.sin(state.time * 0.24) * 0.11, 0)
+  })
+  return (
+    <group ref={root} position-y={-0.65}>
+      <mesh position-y={-0.065}>
+        <boxGeometry args={[4.52, 0.13, 3.04]} />
+        <meshStandardMaterial color="#38383f" />
+      </mesh>
+      <OutlinedInstances count={40} update={(part, i) => {
+        const { x, z, height, delay } = tiles[i]
+        const rise = MathUtils.smoothstep(state.entry * state.approach, delay, delay + 0.46)
+        const h = 0.012 + height * rise
+        part.position.set(x, h / 2, z)
+        part.scale.set(0.46, h, 0.48)
+      }}>
+        <shaderMaterial vertexShader={towerVertex} fragmentShader={towerFragment} />
+      </OutlinedInstances>
+    </group>
+  )
+}
+
+// Project a different stack of floor plates into each window's local space.
+function workspaceDrawing(index: number) {
+  const lines: number[] = []
+  function segment(x: number, y: number, u: number, v: number) {
+    lines.push(x, y, 0.54, u, v, 0.54)
+  }
+  segment(-0.5, 0.406, 0.5, 0.406)
+  segment(-0.44, 0.455, -0.35, 0.455)
+  segment(0.36, 0.455, 0.44, 0.455)
+  const levels = [12, 8, 16, 10, 7][index]
+  let previous: number[][] = []
+  for (let floor = 0; floor <= levels; floor++) {
+    const t = floor / levels
+    const twist = [1.05, 0, -1.6, 0.32, 0][index] * t
+    const width = [0.37, 0.41 - 0.23 * t, 0.3, 0.32, 0.36][index]
+    const shift = [0, 0, 0.08 * Math.sin(Math.PI * 2 * t), 0.08 * Math.cos(t * Math.PI), floor % 2 ? -0.055 : 0.055][index]
+    const corners = Array.from({ length: 4 }, (_, i) => {
+      const angle = Math.PI / 2 * i + twist + 0.2
+      return [shift + Math.cos(angle) * width, -0.31 + t * 0.52 + Math.sin(angle) * width * 0.31]
+    })
+    corners.forEach(([x, y], i) => {
+      const [u, v] = corners[(i + 1) % 4]
+      segment(x, y, u, v)
+      if (floor) segment(x, y, previous[i][0], previous[i][1])
+    })
+    previous = corners
+  }
+  return new Float32Array(lines)
+}
+
+export function TilingCompositorRig({ state, workspace, reduced }: Props & {
+  workspace: number, reduced: boolean
+}) {
+  const invalidate = useThree(s => s.invalidate)
+  useEffect(() => { if (reduced) invalidate() }, [reduced, workspace, invalidate])
+  const root = useRef<Group>(null)
+  const vertices = useRef<BufferAttribute>(null)
+  const { panels, ink, point } = useMemo(() => {
+    const panels = Array.from({ length: workspaceCount }, (_, i) => ({
+      model: new Object3D(), drawing: workspaceDrawing(i),
+    }))
+    const length = panels.reduce((sum, panel) => sum + panel.drawing.length, 0)
+    return { panels, ink: new Float32Array(length), point: new Vector3() }
+  }, [])
+
+  // Keep the active tile centered. The outer tile folds away as it wraps.
+  useFrame(({ size }) => {
+    const entry = reduced ? 1 : state.entry * state.approach
+    const slot = reduced ? workspace : state.slot
+    const half = workspaceCount / 2
+    root.current!.scale.setScalar(size.width <= 760 && size.height > size.width ? 0.96 : 0.81)
+    root.current!.rotation.set(-0.13, -0.18 + 0.055 * Math.sin(state.time * 0.6), 0.04)
+    let cursor = 0
+    panels.forEach(({ model, drawing }, i) => {
+      const d = workspaceIndex(i - slot + half) - half
+      const distance = Math.abs(d)
+      const center = Math.max(0, 1 - distance)
+      const fold = 1 - MathUtils.smoothstep(distance, 2, half)
+      const x = 2.05 * Math.min(1, distance) + 1.14 * Math.max(0, distance - 1)
+      model.position.set(Math.sign(d) * x, -0.16 * distance, 0.52 - distance * 0.53)
+      model.rotation.y = Math.sign(d) * Math.min(1, distance) * 0.37
+      model.scale.set((1.26 + center * 1.32) * fold, 3.9 - 0.5 * distance, 0.045)
+      model.position.x += (1 - entry) * 4.2
+      model.updateMatrix()
+      for (let v = 0; v < drawing.length; v += 3) {
+        point.fromArray(drawing, v).applyMatrix4(model.matrix).toArray(ink, cursor)
+        cursor += 3
+      }
+    })
+    vertices.current!.needsUpdate = true
+  }, -0.5)
+
+  return (
+    <group ref={root}>
+      <OutlinedInstances count={workspaceCount} highlight={workspaceIndex(workspace)} update={(part, i) => {
+        const { model } = panels[i]
+        part.position.copy(model.position)
+        part.rotation.copy(model.rotation)
+        part.scale.copy(model.scale)
+      }}>
+        <meshStandardMaterial color="#070709" roughness={1} />
+      </OutlinedInstances>
+      <lineSegments frustumCulled={false}>
+        <bufferGeometry>
+          <bufferAttribute ref={vertices} attach="attributes-position" args={[ink, 3]} />
+        </bufferGeometry>
+        <lineBasicMaterial color="#f2f2f0" />
+      </lineSegments>
+    </group>
+  )
+}
+
+export function Tracking({ state, hud }: Props & { hud: RefObject<HTMLDivElement | null> }) {
+  const root = useRef<Group>(null)
+  const { blocks, corner } = useMemo(() => ({
+    blocks: [new Object3D(), new Object3D(), new Object3D()], corner: new Vector3(),
+  }), [])
+  useFrame(({ camera, size }) => {
+    const t = state.time
+    root.current!.updateWorldMatrix(true, false)
+    blocks.forEach((part, i) => {
+      const n = i - 1
+      part.position.set(n * 1.59 + 0.22 * Math.sin(t + i),
+        0.74 * Math.cos(t * 0.72 + i * 2.14), 0.42 * Math.sin(t + n))
+      part.rotation.set(0.33, t * 0.37 + i, n * 0.17)
+      part.scale.set(0.85, i === 1 ? 1.75 : 1.02, 0.85)
+      part.updateMatrix()
+      const label = hud.current?.children[i] as HTMLElement | undefined
+      if (!label) return
+      let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity
+      for (let k = 0; k < 8; k++) {
+        corner.set(k & 1 ? 0.5 : -0.5, k & 2 ? 0.5 : -0.5, k & 4 ? 0.5 : -0.5)
+          .applyMatrix4(part.matrix).applyMatrix4(root.current!.matrixWorld).project(camera)
+        const x = (corner.x + 1) * 0.5 * size.width
+        const y = (1 - corner.y) * 0.5 * size.height
+        left = Math.min(left, x)
+        right = Math.max(right, x)
+        top = Math.min(top, y)
+        bottom = Math.max(bottom, y)
+      }
+      const pad = 5 + (1 - state.entry) * 62
+      label.style.transform = `translate3d(${left - pad}px,${top - pad}px,0)`
+      const caption = label.children[4] as HTMLElement
+      const center = (right - left) / 2 + pad
+      const baseline = i === 1 ? bottom - top + 2 * pad + 8 : -21
+      caption.style.transform = `translate(calc(${center}px - 50%),${baseline}px)`
+      for (let j = 0; j < 4; j++) {
+        const mark = label.children[j] as HTMLElement
+        mark.style.transform = `translate(${j & 1 ? right - left + 2 * pad : 0}px,${j & 2 ? bottom - top + 2 * pad : 0}px)`
+      }
+    })
+  }, -0.5)
+
+  return (
+    <group ref={root}>
+      <OutlinedInstances count={3} update={(part, i) => {
+        part.position.copy(blocks[i].position)
+        part.rotation.copy(blocks[i].rotation)
+        part.scale.copy(blocks[i].scale)
+      }}>
+        <meshStandardMaterial color="#343438" />
+      </OutlinedInstances>
+    </group>
+  )
+}

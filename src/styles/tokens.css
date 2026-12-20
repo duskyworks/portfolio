@@ -1,0 +1,53 @@
+@import '@fontsource/anton/latin-400.css';
+@import '@fontsource/barlow/latin-400.css';
+@import '@fontsource/barlow-semi-condensed/latin-500.css';
+@import '@fontsource/barlow-semi-condensed/latin-600.css';
+
+:root {
+  color-scheme: dark;
+  --void: #070709;
+  --paper: #f2f2f0;
+  --grid: #242428;
+  --impact: #e8f000;
+  --hairline: 1px solid var(--grid);
+  --radius: 0px;
+  --display: 'Anton', Impact, sans-serif;
+  --display-size: clamp(3.5rem, 11vw, 10rem);
+  --tracking: -0.04em;
+  --body: 'Barlow', Arial, sans-serif;
+  --ui: 'Barlow Semi Condensed', 'Arial Narrow', sans-serif;
+  --ui-size: clamp(12px, 0.93vw, 13px);
+  background: var(--void);
+  color: var(--paper);
+  font-family: var(--body);
+}
+
+*, *::before, *::after { box-sizing: border-box; border-radius: var(--radius); }
+body { margin: 0; }
+.hairline { border: var(--hairline); }
+.hairline-top { border-block-start: var(--hairline); }
+.hairline-bottom { border-block-end: var(--hairline); }
+.difference { mix-blend-mode: difference; }
+.display {
+  font: 400 var(--display-size)/1.12 var(--display);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking);
+}
+.ui, .specs dt, .copy a {
+  font: 600 var(--ui-size)/1.4 var(--ui);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.coordinates, .detail output b { font-variant-numeric: tabular-nums; }
+.snap-text { display: inline-block; }
+.impact-invert { filter: invert(1); }
+.shutter {
+  position: fixed;
+  z-index: 3;
+  inset: 0;
+  pointer-events: none;
+  background: var(--void);
+  clip-path: polygon(0 0,0 0,0 100%,0 100%);
+}
+[data-motion="reduced"] .shutter { display: none; }
+[data-motion="reduced"].impact-invert { filter: none; }

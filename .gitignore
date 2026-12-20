@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.vercel/
+.env*
+!.env.example
+*.local
+*.tsbuildinfo
+output/
+.playwright-cli/
+# Git ignore patterns can't test size. List raw clips over 25 MB individually.
+/refs/tactic.mp4
