@@ -45,11 +45,12 @@ export function Portfolio({ detail, onDetail, step, onStep, workspace, shift, re
     <>
       <section id="home" className="hero">
         <div className="copy">
-          <h1 className="display" aria-label="Rehan DuskyWorks">
-            <span className="name"><SnapText reduced={reduced}>REHAN</SnapText><i aria-hidden /></span>
-            <SnapText reduced={reduced}>DUSKYWORKS</SnapText>
+          <div className="studio">DuskyWorks</div>
+          <h1 className="display" aria-label="Rehan Shaikh">
+            <SnapText reduced={reduced}>REHAN</SnapText>
+            <SnapText reduced={reduced}>SHAIKH</SnapText>
           </h1>
-          <RevealLabel className="subtitle" reduced={reduced}>AI/ML · 3D Tooling · Indie Games · Mumbai</RevealLabel>
+          <RevealLabel className="subtitle" reduced={reduced}>Building AI systems, 3D graphics tools, and indie games in Mumbai.</RevealLabel>
         </div>
         <div className="baseline ui">
           <button onClick={next}>Explore work <Arrow direction="down" /></button>
@@ -84,20 +85,20 @@ export function Portfolio({ detail, onDetail, step, onStep, workspace, shift, re
         <div className="copy">
           <Label index={3} />
           <h2 className="display">Amanah<span>The City Builders</span></h2>
-          <p>A 3D board game about building a city and managing its economy. A custom asset pipeline turns modular buildings into playable tiles.</p>
-          <span className="private ui">Private build · Dec 2026 – Present</span>
+          <p>Amanah is a Sharia-compliant 3D economic strategy board game where players acquire, develop and trade properties, build wealth through ethical business practices, and compete in a living miniature city without interest or gambling.</p>
+          <span className="private ui">Private build since December 2026</span>
         </div>
       </section>
       <section id="arch">
         <div className="copy">
           <Label index={4} />
           <h2 className="display">Arch Linux</h2>
-          <p>I run Arch Linux with a custom Wayland setup. A light desktop leaves more GPU headroom for 3D work, shader development and AI workloads.</p>
+          <p>i use arch btw</p>
           <dl className="specs system">
-            <dt>Compositor</dt><dd>niri (Wayland) · Scrollable Tiling</dd>
-            <dt>Shell &amp; Bar</dt><dd>Waybar · Quickshell · Fuzzel · Ghostty / Kitty</dd>
-            <dt>Graphics</dt><dd>Custom GLSL Shaders · NVIDIA / Wayland Tuning</dd>
-            <dt>Automation</dt><dd>Pacman · Bash · Docker · Git</dd>
+            <dt>Window Manager</dt><dd>Hyprland (Wayland)</dd>
+            <dt>Terminal &amp; Shell</dt><dd>Kitty, Zsh</dd>
+            <dt>Theme</dt><dd>Catppuccin</dd>
+            <dt>System</dt><dd>Arch Linux, Pacman, Git</dd>
           </dl>
           <div className="switcher ui" role="group" aria-label="Switch workspace">
             <button className="ghost" onClick={() => shift(-1)}><Arrow direction="left" /> Prev</button>
@@ -110,13 +111,12 @@ export function Portfolio({ detail, onDetail, step, onStep, workspace, shift, re
         <div className="copy">
           <Label index={5} />
           <h2 className="display">KAF Infotech</h2>
-          <div className="role ui">AI/ML Intern · May–Oct 2024 · Mumbai</div>
-          <p>I built real-time vision pipelines for road hazard detection, multi-target tracking and identity verification. On Linux, I measured how changing light affected precision and recall.</p>
-          <dl className="specs">
-            <dt>AI &amp; Systems</dt><dd>PyTorch · Computer Vision · GraphRAG · Agentic Workflows</dd>
-            <dt>Core &amp; Infra</dt><dd>Python · SQL · Docker · Git / GitHub</dd>
-            <dt>3D &amp; Motion</dt><dd>Three.js · GLSL Shaders · GSAP · Image-to-3D</dd>
-          </dl>
+          <div className="role ui">AI &amp; ML Intern in Mumbai, May to October 2024</div>
+          <p>Built real-time computer vision pipelines for road hazard detection, multi-target tracking, and identity verification, alongside precision and recall evaluation.</p>
+          <ul className="tags ui" aria-label="Skills used at KAF Infotech">
+            {['Computer Vision', 'Python', 'AI & ML', 'Model Evaluation', 'Deployment', 'Git', 'GitHub'].map(skill =>
+              <li key={skill}>{skill}</li>)}
+          </ul>
         </div>
       </section>
       <section id="contact">

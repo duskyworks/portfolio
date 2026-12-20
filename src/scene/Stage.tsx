@@ -149,7 +149,7 @@ export function Stage({ ref, ...props }: Props & { ref: Ref<StageControls> }) {
         <World {...props} hud={hud} />
       </Canvas>
       {chapter === 'experience' && <div ref={hud} className="hud ui">
-        {['Track 01 · 0.98', 'Depth lock', 'Track 02'].map(label =>
+        {['Track 01', 'Depth lock', 'Track 02'].map(label =>
           <div key={label}><i /><i /><i /><i /><span>{label}</span></div>)}
       </div>}
     </div>

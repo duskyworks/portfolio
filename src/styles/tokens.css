@@ -1,7 +1,5 @@
 @import '@fontsource/anton/latin-400.css';
-@import '@fontsource/barlow/latin-400.css';
-@import '@fontsource/barlow-semi-condensed/latin-500.css';
-@import '@fontsource/barlow-semi-condensed/latin-600.css';
+@import '@fontsource-variable/dm-sans/wght.css';
 
 :root {
   color-scheme: dark;
@@ -15,9 +13,9 @@
   --display: 'Anton', Impact, sans-serif;
   --display-size: clamp(3.5rem, 11vw, 10rem);
   --tracking: -0.04em;
-  --body: 'Barlow', Arial, sans-serif;
-  --ui: 'Barlow Semi Condensed', 'Arial Narrow', sans-serif;
-  --ui-size: clamp(12px, 0.93vw, 13px);
+  --body: 'DM Sans Variable', Arial, sans-serif;
+  --ui: var(--body);
+  --ui-size: clamp(13px, 1vw, 14px);
   background: var(--void);
   color: var(--paper);
   font-family: var(--body);
@@ -36,8 +34,7 @@ body { margin: 0; }
 }
 .ui, .specs dt, .copy a {
   font: 600 var(--ui-size)/1.4 var(--ui);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: 0;
 }
 .coordinates, .detail output b { font-variant-numeric: tabular-nums; }
 .snap-text { display: inline-block; }

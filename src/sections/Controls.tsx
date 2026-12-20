@@ -14,11 +14,11 @@ export function Controls({ active, reduced, playing, toggle, replay, skip, go }:
   return (
     <>
       <header className="topbar ui">
-        <button className="brand" onClick={() => go(0)}>
+        <button className="brand" aria-label="Rehan Shaikh home" onClick={() => go(0)}>
           <svg viewBox="0 0 32 24" width="32" height="24" aria-hidden>
             <path fill="currentColor" fillRule="evenodd" d="M0 0h22l10 10v4L22 24H0V0Zm8 6v12h11l6-6-6-6H8Z" />
           </svg>
-          Rehan <span>DuskyWorks</span>
+          <span>Rehan Shaikh</span>
         </button>
         <span className="counter" aria-label={`Chapter ${active} of ${chapters.length - 1}`}>
           {numberLabel(active)} <span>{numberLabel(chapters.length - 1)}</span>
