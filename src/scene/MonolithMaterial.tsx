@@ -1,3 +1,5 @@
+import type { Color } from 'three'
+
 // Local mill marks and alignment strips stay attached to each moving slab.
 const vertexShader = `
 varying vec2 vUv;
@@ -14,6 +16,7 @@ const fragmentShader = `
 varying vec2 vUv;
 varying vec3 plane;
 flat in float slab;
+uniform vec3 uAccent;
 
 float noiseAt(vec2 p) {
   vec3 q = fract(vec3(p.xyx) * vec3(.1031,.103,.0973));
@@ -52,11 +55,11 @@ void main() {
       light += step(.65, fract((x - y * 5.) * 8.)) * .28;
   }
   vec3 color = vec3(.97,.98,1.) * max(.003,light) * grain;
-  if (accent) color = vec3(.807,.871,0.);
+  if (accent) color = uAccent;
   gl_FragColor = vec4(color,1.);
   #include <colorspace_fragment>
 }`
 
-export function MonolithMaterial() {
-  return <shaderMaterial vertexShader={vertexShader} fragmentShader={fragmentShader} />
+export function MonolithMaterial({ accent }: { accent: Color }) {
+  return <shaderMaterial uniforms={{ uAccent: { value: accent } }} vertexShader={vertexShader} fragmentShader={fragmentShader} />
 }

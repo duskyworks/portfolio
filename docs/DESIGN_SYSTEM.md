@@ -1,6 +1,6 @@
 # Stark brutalist anime opening
 
-The frame is a black field with hard white geometry and precise type. Reserve pixel art for duskyworks.github.io. Avoid soft purple gradients, rounded cards and bubbly SaaS styling.
+The frame is a black field with hard white geometry and precise type. Reserve pixel art for duskyworks.github.io. Avoid rounded cards and bubbly SaaS styling.
 
 ## 95/5 palette
 
@@ -9,7 +9,10 @@ The frame is a black field with hard white geometry and precise type. Reserve pi
 | `--void` | `#070709` | Void Black canvas and page |
 | `--paper` | `#f2f2f0` | Paper White type and visible edges |
 | `--grid` | `#242428` | Structural Grid, 1px hairlines only |
-| `--impact` | `#e8f000` | Electric yellow-lime slashes, cursors, active indicators and rare shards |
+| `--accent` | Chapter color | Controls, active indicators, outlines, materials and shards |
+| `--bg-tint` | `#151130` | Radial wash for the opening, cover and contact |
+
+The chapter table in `src/scene/state.ts` defines the palette. A single 450 ms power2.out tween updates the page and linear Three.js colors. Reduced motion applies the target immediately.
 
 Keep the impact accent strictly below 5% of the visible viewport, including during transitions. Keep corners at 0px. Use `.hairline`, `.hairline-top` and `.hairline-bottom` for structure. Apply `.difference` (`mix-blend-mode: difference`) to high-contrast text crossing geometry.
 

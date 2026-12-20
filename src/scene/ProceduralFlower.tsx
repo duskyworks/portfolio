@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { BufferGeometry, DoubleSide, Float32BufferAttribute, Group, Mesh } from 'three'
+import { BufferGeometry, DoubleSide, Float32BufferAttribute, Group, Mesh, MeshStandardMaterial } from 'three'
 import { OutlinedInstances } from './OutlinedInstances'
 import type { SceneState } from './state'
 
@@ -23,7 +23,7 @@ function petal() {
 
 export function ProceduralFlower({ state, intro }: { state: SceneState, intro: boolean }) {
   const group = useRef<Group>(null)
-  const core = useRef<Mesh>(null)
+  const core = useRef<Mesh<BufferGeometry, MeshStandardMaterial>>(null)
   const values = useRef({ bloom: 0, shatter: 0 })
   useFrame(() => {
     const { shot, time, entry, approach } = state
@@ -38,12 +38,14 @@ export function ProceduralFlower({ state, intro }: { state: SceneState, intro: b
     group.current!.rotation.set(intro ? 0.32 : 0.46 + 0.13 * Math.sin(time * 0.36), -0.19,
       intro ? shot.twist : time * 0.095 + progress)
     group.current!.scale.setScalar(amount)
+    core.current!.material.color.copy(state.accent)
+    core.current!.material.emissive.copy(state.accent)
     core.current!.scale.setScalar(1 - shatter)
   }, -0.5)
 
   return (
     <group ref={group}>
-      <OutlinedInstances count={30} shape={petal} update={(object, i) => {
+      <OutlinedInstances count={30} accent={state.accent} shape={petal} update={(object, i) => {
         const { bloom, shatter } = values.current
         const layer = Math.floor(i / 10)
         const angle = (i + layer * 0.45) * Math.PI / 5
@@ -58,7 +60,7 @@ export function ProceduralFlower({ state, intro }: { state: SceneState, intro: b
       </OutlinedInstances>
       <mesh ref={core} position-z={0.59}>
         <icosahedronGeometry args={[0.235, 0]} />
-        <meshStandardMaterial color="#e8f000" emissive="#e8f000" emissiveIntensity={0.42} flatShading />
+        <meshStandardMaterial emissiveIntensity={0.42} flatShading />
       </mesh>
     </group>
   )

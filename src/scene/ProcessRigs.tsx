@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import {
-  BufferAttribute, BufferGeometry, Color, Group, InstancedMesh, MathUtils, Object3D,
+  BufferAttribute, BufferGeometry, Color, Group, InstancedMesh, LineBasicMaterial, MathUtils, Object3D,
   TorusKnotGeometry, Vector3,
 } from 'three'
 import { OutlinedInstances } from './OutlinedInstances'
@@ -26,6 +26,7 @@ void main() {
 
 export function MeshPipeline({ state, detail, step }: Props & { detail: number, step: PipelineStep }) {
   const root = useRef<Group>(null)
+  const wire = useRef<LineBasicMaterial>(null)
   const input = step === '2D Input'
   const reconstruct = step === 'Reconstruct'
   const level = step === 'Optimize' ? detail : 0
@@ -55,6 +56,7 @@ export function MeshPipeline({ state, detail, step }: Props & { detail: number, 
     geometry.dispose()
   }, [geometry, cloud, cage])
   useFrame(() => {
+    wire.current?.color.copy(state.accent)
     if (input) {
       root.current!.rotation.set(0, 0, -0.09 * (1 - state.entry))
       return
@@ -65,7 +67,7 @@ export function MeshPipeline({ state, detail, step }: Props & { detail: number, 
   return (
     <group ref={root}>
       {input && <>
-        <OutlinedInstances count={1} update={part => {
+        <OutlinedInstances count={1} accent={state.accent} update={part => {
           part.position.set(0, 0, -0.17)
           part.scale.set(5.72, 5.5, 0.03)
         }}>
@@ -84,7 +86,7 @@ export function MeshPipeline({ state, detail, step }: Props & { detail: number, 
             polygonOffset polygonOffsetFactor={1} polygonOffsetUnits={1} />
         </mesh>
         <lineSegments geometry={cage}>
-          <lineBasicMaterial color={reconstruct ? '#e8f000' : '#f2f2f0'}
+          <lineBasicMaterial ref={wire}
             transparent opacity={reconstruct ? 0.13 : 0.14 + level * 0.079} depthWrite={false} />
         </lineSegments>
       </>}
@@ -112,7 +114,7 @@ export function Constellation({ state }: Props) {
   const lines = useRef<BufferAttribute>(null)
   const { graph, part, positions, ink } = useMemo(() => ({
     graph: nodes.map(() => new Vector3()), part: new Object3D(),
-    positions: new Float32Array(links.length * 3), ink: new Color(),
+    positions: new Float32Array(links.length * 3), ink: new Color('#46464d'),
   }), [])
   useFrame(() => {
     const { time, entry, approach } = state
@@ -126,7 +128,7 @@ export function Constellation({ state }: Props) {
       part.scale.setScalar(i % 7 ? 0.104 : 0.18)
       part.updateMatrix()
       mesh.current!.setMatrixAt(i, part.matrix)
-      mesh.current!.setColorAt(i, ink.set(i % 13 === 0 ? '#e8f000' : '#46464d'))
+      mesh.current!.setColorAt(i, i % 13 === 0 ? state.accent : ink)
     })
     mesh.current!.instanceMatrix.needsUpdate = true
     mesh.current!.instanceColor!.needsUpdate = true
@@ -173,6 +175,7 @@ const towerFragment = `
 varying vec2 panel;
 varying vec3 side;
 flat in float tile;
+uniform vec3 uAccent;
 void main() {
   float x = panel.x;
   float y = panel.y;
@@ -182,7 +185,7 @@ void main() {
   else if (x > .1 && x < .9 && y > .13) {
     if (mod(tile, 3.) == 0. && fract(x * 7.) < .14) tone += .047;
     if (mod(tile, 3.) == 1. && fract(y * 7.) < .11) tone += .062;
-    if (mod(tile, 13.) == 0. && x < .19) tone = vec3(.807, .871, 0.);
+    if (mod(tile, 13.) == 0. && x < .19) tone = uAccent;
   }
   gl_FragColor = vec4(tone, 1.);
   #include <colorspace_fragment>
@@ -206,7 +209,7 @@ export function City({ state }: Props) {
         part.position.set(x, h / 2, z)
         part.scale.set(0.46, h, 0.48)
       }}>
-        <shaderMaterial vertexShader={towerVertex} fragmentShader={towerFragment} />
+        <shaderMaterial uniforms={{ uAccent: { value: state.accent } }} vertexShader={towerVertex} fragmentShader={towerFragment} />
       </OutlinedInstances>
     </group>
   )
@@ -286,7 +289,7 @@ export function TilingCompositorRig({ state, workspace, reduced }: Props & {
 
   return (
     <group ref={root}>
-      <OutlinedInstances count={workspaceCount} highlight={workspaceIndex(workspace)} update={(part, i) => {
+      <OutlinedInstances count={workspaceCount} accent={state.accent} highlight={workspaceIndex(workspace)} update={(part, i) => {
         const { model } = panels[i]
         part.position.copy(model.position)
         part.rotation.copy(model.rotation)
@@ -347,7 +350,7 @@ export function Tracking({ state, hud }: Props & { hud: RefObject<HTMLDivElement
 
   return (
     <group ref={root}>
-      <OutlinedInstances count={3} update={(part, i) => {
+      <OutlinedInstances count={3} accent={state.accent} highlight={1} update={(part, i) => {
         part.position.copy(blocks[i].position)
         part.rotation.copy(blocks[i].rotation)
         part.scale.copy(blocks[i].scale)

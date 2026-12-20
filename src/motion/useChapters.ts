@@ -1,6 +1,28 @@
 import { useState, type RefObject } from 'react'
 import { gsap, ScrollTrigger, useGSAP } from './gsapSetup'
-import type { SceneState } from '../scene/state'
+import { Color } from 'three'
+import { chapters, type SceneState } from '../scene/state'
+
+export function useChapterTheme(
+  scope: RefObject<HTMLElement | null>, state: SceneState, index: number, reduced: boolean, intro: boolean,
+) {
+  useGSAP(() => {
+    const { style } = scope.current!
+    const [id, , color] = chapters[index]
+    const start = state.accent.clone()
+    const wash = state.tint.clone()
+    const accent = new Color(color)
+    const tint = new Color(id === 'home' || id === 'contact' ? '#151130' : '#070709')
+    // Only the local playhead is reverted. Interrupted transitions retain their last paint.
+    const progress = { mix: 1 }
+    function paint() {
+      style.setProperty('--accent', state.accent.lerpColors(start, accent, progress.mix).getStyle())
+      style.setProperty('--bg-tint', state.tint.lerpColors(wash, tint, progress.mix).getStyle())
+    }
+    if (reduced || intro || start.equals(accent)) return paint()
+    gsap.fromTo(progress, { mix: 0 }, { mix: 1, duration: 0.45, ease: 'power2.out', onUpdate: paint })
+  }, { scope, dependencies: [index, reduced, intro], revertOnUpdate: true })
+}
 
 export function useChapters(
   main: RefObject<HTMLElement | null>, state: SceneState, reduced: boolean, playing: boolean,

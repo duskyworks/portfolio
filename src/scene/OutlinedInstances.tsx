@@ -1,7 +1,7 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { useFrame } from '@react-three/fiber'
 import {
-  BoxGeometry, BufferAttribute, BufferGeometry, Color, EdgesGeometry, InstancedMesh,
+  BoxGeometry, BufferAttribute, BufferGeometry, Color, EdgesGeometry, InstancedMesh, LineBasicMaterial,
   Object3D, Vector3,
 } from 'three'
 
@@ -10,6 +10,7 @@ interface Props {
   shape?: () => BufferGeometry
   children: ReactNode
   update: (object: Object3D, index: number) => void
+  accent?: Color
   line?: string
   highlight?: number
 }
@@ -17,7 +18,7 @@ interface Props {
 const box = () => new BoxGeometry()
 
 // Batch all transformed EdgesGeometry segments into a second, shared draw.
-export function OutlinedInstances({ count, shape = box, children, update, line = '#f2f2f0', highlight }: Props) {
+export function OutlinedInstances({ count, shape = box, children, update, accent, line = '#f2f2f0', highlight }: Props) {
   const mesh = useRef<InstancedMesh>(null)
   const positions = useRef<BufferAttribute>(null)
   const colors = useRef<BufferAttribute>(null)
@@ -32,19 +33,25 @@ export function OutlinedInstances({ count, shape = box, children, update, line =
   useEffect(() => () => geometry.dispose(), [geometry])
   const hasHighlight = highlight !== undefined
   const palette = useMemo(() => hasHighlight ? new Float32Array(array.length) : null, [array, hasHighlight])
-  useLayoutEffect(() => {
-    if (!palette || !colors.current) return
-    const ink = new Color()
-    for (let i = 0; i < count; i++) {
-      ink.set(i === highlight ? '#e8f000' : line)
-      for (let v = 0; v < source.count; v++) ink.toArray(palette, 3 * (i * source.count + v))
-    }
-    colors.current.needsUpdate = true
-  }, [palette, count, highlight, line, source])
+  const base = useMemo(() => new Color(line), [line])
+  const last = useMemo(() => new Color(-1, -1, -1), [palette, highlight, base])
+  const material = useRef<LineBasicMaterial>(null)
 
   useFrame(() => {
     for (let parent = mesh.current!.parent; parent; parent = parent.parent) {
       if (!parent.visible) return
+    }
+    if (accent && !last.equals(accent)) {
+      last.copy(accent)
+      if (palette && colors.current) {
+        for (let i = 0; i < count; i++) {
+          const ink = i === highlight ? accent : base
+          for (let v = 0; v < source.count; v++) ink.toArray(palette, 3 * (i * source.count + v))
+        }
+        colors.current.needsUpdate = true
+      } else {
+        material.current!.color.copy(accent)
+      }
     }
     for (let i = 0; i < count; i++) {
       update(part, i)
@@ -69,7 +76,7 @@ export function OutlinedInstances({ count, shape = box, children, update, line =
           <bufferAttribute ref={positions} attach="attributes-position" args={[array, 3]} />
           {palette && <bufferAttribute ref={colors} attach="attributes-color" args={[palette, 3]} />}
         </bufferGeometry>
-        <lineBasicMaterial color={palette ? '#ffffff' : line} vertexColors={hasHighlight} />
+        <lineBasicMaterial ref={material} color={palette ? '#ffffff' : line} vertexColors={hasHighlight} />
       </lineSegments>
     </>
   )

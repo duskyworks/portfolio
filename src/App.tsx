@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useMotionRoot, useScroll, reducedMotion } from './motion/gsapSetup'
-import { useChapters } from './motion/useChapters'
+import { useChapters, useChapterTheme } from './motion/useChapters'
 import { DiagonalShutter } from './motion/primitives'
 import { Stage } from './scene/Stage'
 import { createScene, initialShot, pipeline, type StageControls, type PipelineStep } from './scene/state'
@@ -24,6 +24,7 @@ export default function App() {
   const playing = !reduced && run > 0
   const navigate = useScroll(root, reduced, playing)
   const active = useChapters(main, state, reduced, playing)
+  useChapterTheme(root, state, active, reduced, playing)
   const finish = useCallback(() => setRun(0), [])
   const onReady = useCallback(() => setReady(true), [])
 

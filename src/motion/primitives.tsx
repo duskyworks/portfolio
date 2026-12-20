@@ -56,19 +56,19 @@ export function DiagonalShutter() {
   return <div ref={scope} className="shutter" aria-hidden />
 }
 
-// Only the intro may invert. Reserve a single paint even on a high-refresh panel.
+// Only the intro may flash. Reserve a single paint even on a high-refresh panel.
 export function triggerImpactFlash(target: HTMLElement) {
   if (target.dataset.motion !== 'full' || !reserveImpact()) return
   let frame = 0
   const clear = () => {
     cancelAnimationFrame(frame)
     window.clearTimeout(timeout)
-    target.classList.remove('impact-invert')
+    target.classList.remove('impact-flash')
   }
   const timeout = window.setTimeout(clear, 60)
   frame = requestAnimationFrame(() => {
     if (target.dataset.motion !== 'full') return clear()
-    target.classList.add('impact-invert')
+    target.classList.add('impact-flash')
     frame = requestAnimationFrame(clear)
   })
   return clear

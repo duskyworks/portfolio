@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { Color, Group, InstancedMesh, LineSegments, Object3D } from 'three'
+import { BufferAttribute, Color, Group, InstancedMesh, LineSegments, Object3D } from 'three'
 import { MonolithMaterial } from './MonolithMaterial'
 import { OutlinedInstances } from './OutlinedInstances'
 import type { SceneState } from './state'
@@ -11,6 +11,7 @@ const shardCount = 320
 
 export function Shards({ state, intro }: Props) {
   const mesh = useRef<InstancedMesh>(null)
+  const last = useRef(new Color())
   useLayoutEffect(() => {
     const instance = mesh.current!
     const shard = new Object3D()
@@ -27,13 +28,18 @@ export function Shards({ state, intro }: Props) {
       shard.scale.set(scale, scale * (2 + random() * 4), scale * 0.45)
       shard.updateMatrix()
       instance.setMatrixAt(i, shard.matrix)
-      instance.setColorAt(i, color.set(i % 17 === 0 ? '#e8f000' : i % 4 ? '#45454d' : '#f2f2f0'))
+      instance.setColorAt(i, color.set(i % 4 ? '#45454d' : '#f2f2f0'))
     }
     instance.instanceMatrix.needsUpdate = true
     instance.instanceColor!.needsUpdate = true
     instance.computeBoundingSphere()
   }, [])
   useFrame(() => {
+    if (!last.current.equals(state.accent)) {
+      last.current.copy(state.accent)
+      for (let i = 0; i < shardCount; i += 17) mesh.current!.setColorAt(i, state.accent)
+      mesh.current!.instanceColor!.needsUpdate = true
+    }
     mesh.current!.visible = !intro || state.shot.field > 0.01
     mesh.current!.rotation.z = state.time * 0.039
     mesh.current!.scale.setScalar(intro ? state.shot.field : 1)
@@ -69,7 +75,7 @@ export function Monolith({ state, intro }: Props) {
         part.scale.set(0.57, heights[index], 1.25)
         part.rotation.z = i * spread * -0.11
       }}>
-        <MonolithMaterial />
+        <MonolithMaterial accent={state.accent} />
       </OutlinedInstances>
     </group>
   )
@@ -79,9 +85,12 @@ function Dial({ radius, ticks, speed, state, tilt = 0 }: {
   radius: number, ticks: number, speed: number, state: SceneState, tilt?: number
 }) {
   const ref = useRef<LineSegments>(null)
-  const [points, colors] = useMemo(() => {
+  const attribute = useRef<BufferAttribute>(null)
+  const last = useRef(new Color())
+  const [points, colors, marks] = useMemo(() => {
     const positions: number[] = [], colors: number[] = []
     const color = new Color()
+    const marks: number[] = []
     function line(a: number, b: number, r: number, s: number, ink: string) {
       positions.push(r * Math.cos(a), r * Math.sin(a), 0, s * Math.cos(b), s * Math.sin(b), 0)
       color.set(ink)
@@ -91,17 +100,25 @@ function Dial({ radius, ticks, speed, state, tilt = 0 }: {
     for (let i = 0; i < ticks; i++) {
       const a = i * step
       const main = i % 12 === 0
-      line(a, a + step * (tilt ? 1 : 0.78), radius, radius,
-        i < 6 && !tilt ? '#e8f000' : tilt ? '#9d9da3' : '#73737c')
+      if (i < 12 && !tilt) marks.push(colors.length)
+      line(a, a + step * (tilt ? 1 : 0.78), radius, radius, tilt ? '#9d9da3' : '#73737c')
       if (tilt) continue
       line(a, a, radius + 0.045, radius + (main ? 0.21 : i % 3 ? 0.087 : 0.13),
         main ? '#f2f2f0' : '#83838a')
       if (i % 36 < 28) line(a, a + step, radius - 0.13, radius - 0.13, '#47474e')
       if (i % 72 < 8) line(a, a + step, radius + 0.25, radius + 0.25, '#c8c8c8')
     }
-    return [new Float32Array(positions), new Float32Array(colors)]
+    return [new Float32Array(positions), new Float32Array(colors), marks] as const
   }, [radius, ticks, tilt])
   useFrame(() => {
+    if (marks.length && !last.current.equals(state.accent)) {
+      last.current.copy(state.accent)
+      for (const offset of marks) {
+        state.accent.toArray(colors, offset)
+        state.accent.toArray(colors, offset + 3)
+      }
+      attribute.current!.needsUpdate = true
+    }
     ref.current!.rotation.z = state.time * speed + state.shot.spin * Math.sign(speed)
   })
   return (
@@ -109,7 +126,7 @@ function Dial({ radius, ticks, speed, state, tilt = 0 }: {
       <lineSegments ref={ref}>
         <bufferGeometry>
           <bufferAttribute attach="attributes-position" args={[points, 3]} />
-          <bufferAttribute attach="attributes-color" args={[colors, 3]} />
+          <bufferAttribute ref={attribute} attach="attributes-color" args={[colors, 3]} />
         </bufferGeometry>
         <lineBasicMaterial vertexColors transparent opacity={tilt ? 0.48 : 0.85} />
       </lineSegments>

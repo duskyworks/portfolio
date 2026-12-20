@@ -81,7 +81,6 @@ function World({ state, index, intro, reduced, detail, step, workspace, onReady,
 
   return (
     <>
-      <color attach="background" args={['#070709']} />
       <ambientLight intensity={0.92} />
       <directionalLight position={[-3, 6, 4]} intensity={4.2} />
       <directionalLight position={[4, 2, -4]} intensity={2.8} />

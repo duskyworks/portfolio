@@ -1,11 +1,14 @@
+import { Color } from 'three'
+
+const mauve = '#C49BFF'
 export const chapters = [
-  ['home', 'Monolith'],
-  ['openmesh', 'Image-to-3D Studio'],
-  ['hyades', 'Knowledge constellation'],
-  ['amanah', 'City architecture'],
-  ['arch', 'System environment'],
-  ['experience', 'Optical tracking'],
-  ['contact', 'Bloom'],
+  ['home', 'Rehan Shaikh', mauve],
+  ['openmesh', 'Image-to-3D studio', '#2EE6A6'],
+  ['hyades', 'Knowledge graph', '#E86F4A'],
+  ['amanah', 'City architecture', '#E8B04B'],
+  ['arch', 'System environment', '#4CB8F5'],
+  ['experience', 'Optical tracking', '#F24C6A'],
+  ['contact', 'Get in touch', mauve],
 ] as const
 
 export const pipeline = ['2D Input', 'Reconstruct', 'Optimize'] as const
@@ -23,6 +26,8 @@ export function initialShot() {
 
 export function createScene() {
   return {
+    accent: new Color(mauve),
+    tint: new Color('#151130'),
     shot: initialShot(),
     entry: 1, approach: 1, offset: 0, chromatic: 0, time: 0,
     slot: 0, tilt: 0,

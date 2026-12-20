@@ -8,7 +8,8 @@
   --void: #070709;
   --paper: #f2f2f0;
   --grid: #242428;
-  --impact: #e8f000;
+  --accent: #C49BFF;
+  --bg-tint: #151130;
   --hairline: 1px solid var(--grid);
   --radius: 0px;
   --display: 'Anton', Impact, sans-serif;
@@ -40,7 +41,15 @@ body { margin: 0; }
 }
 .coordinates, .detail output b { font-variant-numeric: tabular-nums; }
 .snap-text { display: inline-block; }
-.impact-invert { filter: invert(1); }
+.impact-flash::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: var(--accent);
+  opacity: 0.42;
+}
 .shutter {
   position: fixed;
   z-index: 3;
@@ -50,4 +59,4 @@ body { margin: 0; }
   clip-path: polygon(0 0,0 0,0 100%,0 100%);
 }
 [data-motion="reduced"] .shutter { display: none; }
-[data-motion="reduced"].impact-invert { filter: none; }
+[data-motion="reduced"].impact-flash::after { display: none; }
