@@ -8,12 +8,14 @@ export const chapters = [
   ['amanah', 'City architecture', '#E8B04B'],
   ['arch', 'System environment', '#4CB8F5'],
   ['experience', 'Optical tracking', '#F24C6A'],
+  ['skills', 'Technical stack', '#8B7BFF'],
   ['contact', 'Get in touch', mauve],
 ] as const
 
 export const pipeline = ['2D Input', 'Reconstruct', 'Optimize'] as const
 export type PipelineStep = typeof pipeline[number]
-export const workspaceCount = 5
+export const workspaces = ['Code', '3D Viewport', 'Shell', 'Shaders', 'Build'] as const
+export const workspaceCount = workspaces.length
 export const workspaceIndex = (slot: number) => ((slot % workspaceCount) + workspaceCount) % workspaceCount
 export const numberLabel = (value: number) => String(value).padStart(2, '0')
 

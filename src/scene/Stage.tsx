@@ -6,7 +6,7 @@ import { Group, MathUtils, PerspectiveCamera, Vector2 } from 'three'
 import { gsap, useGSAP } from '../motion/gsapSetup'
 import { Monolith, Rings, Shards } from './Structures'
 import { ProceduralFlower } from './ProceduralFlower'
-import { City, Constellation, MeshPipeline, TilingCompositorRig, Tracking } from './ProcessRigs'
+import { City, Constellation, InterlockingCore, MeshPipeline, TilingCompositorRig, Tracking } from './ProcessRigs'
 import { chapters, type PipelineStep, type SceneState, type StageControls } from './state'
 
 type Props = {
@@ -53,13 +53,14 @@ function World({ state, index, intro, reduced, detail, step, workspace, onReady,
     const entry = reduced || intro ? 1 : state.entry * state.approach
     const mobile = width <= 760 && height > width
     const reveal = intro ? shot.reveal : 1
+    const compact = mobile && chapter === 'skills'
     const diameter = mobile
-      ? Math.min(width * 0.86, height * 0.375)
+      ? Math.min(width * 0.86, height * (compact ? 0.33 : 0.375))
       : Math.min(width * 0.455, height * 0.79)
     const scale = MathUtils.lerp(Math.min(width * 0.88, height * 0.8), diameter, reveal)
     const dx = mobile ? 0 : width * 0.205 * reveal
     const scrollShift = reduced ? 0 : MathUtils.clamp(state.offset, -height * 0.22, height * 0.5)
-    const dy = mobile ? (-0.205 * height + scrollShift) * reveal : 0
+    const dy = mobile ? ((compact ? -0.255 : -0.205) * height + scrollShift) * reveal : 0
     const drop = chapter === 'amanah' ? (1 - entry) * 3.6 : 0
     camera.position.set(0, drop, 8.5 - (intro ? shot.travel : 0))
     camera.rotation.set(-drop * 0.089, 0, intro ? shot.roll : (1 - entry) * 0.104 + state.tilt)
@@ -95,6 +96,7 @@ function World({ state, index, intro, reduced, detail, step, workspace, onReady,
         {chapter === 'hyades' && <Constellation state={state} />}
         {chapter === 'amanah' && <City state={state} />}
         {chapter === 'arch' && <TilingCompositorRig state={state} workspace={workspace} reduced={reduced} />}
+        {chapter === 'skills' && <InterlockingCore state={state} />}
         {chapter === 'experience' && <Tracking state={state} hud={hud} />}
       </group>
       <EffectComposer multisampling={2}>

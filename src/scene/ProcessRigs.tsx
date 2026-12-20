@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import {
-  BufferAttribute, BufferGeometry, Color, Group, InstancedMesh, LineBasicMaterial, MathUtils, Object3D,
+  BufferAttribute, BufferGeometry, Color, EdgesGeometry, Group, IcosahedronGeometry,
+  InstancedMesh, LineBasicMaterial, MathUtils, Object3D, OctahedronGeometry,
   TorusKnotGeometry, Vector3,
 } from 'three'
 import { OutlinedInstances } from './OutlinedInstances'
@@ -215,32 +216,65 @@ export function City({ state }: Props) {
   )
 }
 
-// Project a different stack of floor plates into each window's local space.
+// Coordinates are local to each slab. All five drawings share a line buffer.
 function workspaceDrawing(index: number) {
   const lines: number[] = []
   function segment(x: number, y: number, u: number, v: number) {
-    lines.push(x, y, 0.54, u, v, 0.54)
+    lines.push(x, y, 0.57, u, v, 0.57)
   }
-  segment(-0.5, 0.406, 0.5, 0.406)
-  segment(-0.44, 0.455, -0.35, 0.455)
-  segment(0.36, 0.455, 0.44, 0.455)
-  const levels = [12, 8, 16, 10, 7][index]
-  let previous: number[][] = []
-  for (let floor = 0; floor <= levels; floor++) {
-    const t = floor / levels
-    const twist = [1.05, 0, -1.6, 0.32, 0][index] * t
-    const width = [0.37, 0.41 - 0.23 * t, 0.3, 0.32, 0.36][index]
-    const shift = [0, 0, 0.08 * Math.sin(Math.PI * 2 * t), 0.08 * Math.cos(t * Math.PI), floor % 2 ? -0.055 : 0.055][index]
-    const corners = Array.from({ length: 4 }, (_, i) => {
-      const angle = Math.PI / 2 * i + twist + 0.2
-      return [shift + Math.cos(angle) * width, -0.31 + t * 0.52 + Math.sin(angle) * width * 0.31]
-    })
-    corners.forEach(([x, y], i) => {
-      const [u, v] = corners[(i + 1) % 4]
-      segment(x, y, u, v)
-      if (floor) segment(x, y, previous[i][0], previous[i][1])
-    })
-    previous = corners
+  function rectangle(x: number, y: number, w: number, h: number) {
+    segment(x, y, x + w, y)
+    segment(x + w, y, x + w, y + h)
+    segment(x + w, y + h, x, y + h)
+    segment(x, y + h, x, y)
+  }
+
+  switch (index) {
+    case 0: // Code
+      rectangle(-0.42, -0.4, 0.2, 0.8)
+      rectangle(-0.17, -0.4, 0.59, 0.19)
+      rectangle(-0.17, -0.17, 0.59, 0.57)
+      for (let row = 0; row < 7; row++) {
+        const y = 0.34 - row * 0.07
+        const x = -0.11 + (row % 3) * 0.035
+        segment(x, y, 0.35 - row % 4 * 0.07, y)
+        segment(-0.38, y, -0.27, y)
+      }
+      break
+    case 1: { // 3D Viewport
+      const model = new IcosahedronGeometry(0.4)
+      const edges = new EdgesGeometry(model)
+      const source = edges.getAttribute('position').array
+      model.dispose()
+      edges.dispose()
+      return source
+    }
+    case 2: // Shell
+      for (const [i, width] of [0.48, 0.77, 0.58, 0.68, 0.23, 0.8, 0.52, 0.36].entries()) {
+        rectangle(-0.4, 0.32 - i * 0.095, width, 0.024)
+      }
+      break
+    case 3: // Shaders
+      for (let j = 0; j <= 10; j++) {
+        for (let i = 0; i <= 16; i++) {
+          if (i < 16) segment(i, j, i + 1, j)
+          if (j < 10) segment(i, j, i, j + 1)
+        }
+      }
+      break
+    case 4: // Build
+      for (let i = 0; i < 5; i++) {
+        const y = -0.24 + 0.13 * i
+        const w = 0.41 - 0.042 * i
+        for (const sign of [-1, 1]) {
+          const edge = sign * w
+          segment(0, y + 0.105, edge, y)
+          segment(edge, y, 0, y - 0.105)
+          segment(edge, y, edge, y - 0.055)
+          segment(edge, y - 0.055, 0, y - 0.16)
+        }
+        segment(0, y - 0.105, 0, y - 0.16)
+      }
   }
   return new Float32Array(lines)
 }
@@ -252,12 +286,12 @@ export function TilingCompositorRig({ state, workspace, reduced }: Props & {
   useEffect(() => { if (reduced) invalidate() }, [reduced, workspace, invalidate])
   const root = useRef<Group>(null)
   const vertices = useRef<BufferAttribute>(null)
-  const { panels, ink, point } = useMemo(() => {
+  const { panels, ink, point, rotation } = useMemo(() => {
     const panels = Array.from({ length: workspaceCount }, (_, i) => ({
       model: new Object3D(), drawing: workspaceDrawing(i),
     }))
     const length = panels.reduce((sum, panel) => sum + panel.drawing.length, 0)
-    return { panels, ink: new Float32Array(length), point: new Vector3() }
+    return { panels, ink: new Float32Array(length), point: new Vector3(), rotation: new Object3D() }
   }, [])
 
   // Keep the active tile centered. The outer tile folds away as it wraps.
@@ -267,6 +301,7 @@ export function TilingCompositorRig({ state, workspace, reduced }: Props & {
     const half = workspaceCount / 2
     root.current!.scale.setScalar(size.width <= 760 && size.height > size.width ? 0.96 : 0.81)
     root.current!.rotation.set(-0.13, -0.18 + 0.055 * Math.sin(state.time * 0.6), 0.04)
+    rotation.rotation.set(0.5, state.time * 0.68, 0.34)
     let cursor = 0
     panels.forEach(({ model, drawing }, i) => {
       const d = workspaceIndex(i - slot + half) - half
@@ -280,7 +315,16 @@ export function TilingCompositorRig({ state, workspace, reduced }: Props & {
       model.position.x += (1 - entry) * 4.2
       model.updateMatrix()
       for (let v = 0; v < drawing.length; v += 3) {
-        point.fromArray(drawing, v).applyMatrix4(model.matrix).toArray(ink, cursor)
+        point.fromArray(drawing, v)
+        if (i === 1) {
+          point.applyQuaternion(rotation.quaternion)
+          point.set(point.x, point.y * model.scale.x / model.scale.y, 0.57)
+        } else if (i === 3) {
+          const { x, y } = point
+          const wave = Math.sin(x * 0.48 + y * 0.32 + state.time * 1.8)
+          point.set((x - 8) * 0.047 + (y - 5) * 0.012, (y - 5) * 0.047 + wave * 0.11, 0.57)
+        }
+        point.applyMatrix4(model.matrix).toArray(ink, cursor)
         cursor += 3
       }
     })
@@ -303,6 +347,61 @@ export function TilingCompositorRig({ state, workspace, reduced }: Props & {
         </bufferGeometry>
         <lineBasicMaterial color="#f2f2f0" />
       </lineSegments>
+    </group>
+  )
+}
+
+// Trace each octahedron with a band of fine contours. The two shells rotate independently.
+function coreContours() {
+  const shape = new OctahedronGeometry()
+  const edges = new EdgesGeometry(shape)
+  const source = edges.getAttribute('position')
+  const lines = new Float32Array(source.count * 3 * 6)
+  const vertex = new Vector3()
+  for (let layer = 0; layer < 6; layer++) {
+    for (let i = 0; i < source.count; i++) {
+      vertex.fromBufferAttribute(source, i).multiplyScalar(1 - layer * 0.037)
+        .toArray(lines, (layer * source.count + i) * 3)
+    }
+  }
+  edges.dispose()
+  shape.dispose()
+  return lines
+}
+
+export function InterlockingCore({ state }: Props) {
+  const outer = useRef<Group>(null)
+  const inner = useRef<Group>(null)
+  const material = useRef<LineBasicMaterial>(null)
+  const contours = useMemo(coreContours, [])
+  useFrame(() => {
+    const turn = state.time * 0.22 + (1 - state.entry * state.approach) * 1.6
+    outer.current!.rotation.set(0.42, turn, 0.28)
+    inner.current!.rotation.set(-0.42, -turn, 0.84)
+    material.current!.color.copy(state.accent)
+  })
+  return (
+    <group>
+      <group ref={outer} scale={2.94}>
+        <lineSegments>
+          <bufferGeometry>
+            <bufferAttribute attach="attributes-position" args={[contours, 3]} />
+          </bufferGeometry>
+          <lineBasicMaterial color="#f2f2f0" transparent opacity={0.72} />
+        </lineSegments>
+      </group>
+      <group ref={inner} scale={2.26}>
+        <lineSegments>
+          <bufferGeometry>
+            <bufferAttribute attach="attributes-position" args={[contours, 3]} />
+          </bufferGeometry>
+          <lineBasicMaterial ref={material} />
+        </lineSegments>
+        <mesh scale={0.43}>
+          <octahedronGeometry />
+          <meshStandardMaterial color="#41414b" flatShading />
+        </mesh>
+      </group>
     </group>
   )
 }

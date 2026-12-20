@@ -13,7 +13,7 @@ interface Props {
 }
 
 const montage = ['SYSTEMS', 'MESHES', 'GRAPHS', 'WORLDS']
-const durations = [0.18, 0.14, 0.11, 0.085]
+const beats = [1.2, 1.38, 1.54, 1.69]
 
 export function IntroCutscene({ state, stage, frame, onFinish, onReveal, ready }: Props) {
   const scope = useRef<HTMLDivElement>(null)
@@ -22,7 +22,7 @@ export function IntroCutscene({ state, stage, frame, onFinish, onReveal, ready }
     const { shot } = state
     let cancelFlash: (() => void) | undefined
     const master = gsap.timeline({ onComplete: onFinish, defaults: { ease: 'expo.out' } })
-    master.addLabel('calibration', 0)
+    master.timeScale(0.85).addLabel('calibration', 0)
       .to(shot, { rings: 1, spin: 2.4, duration: 0.5 }, 0)
       .from('.init span', { y: 14, autoAlpha: 0, duration: 0.32, stagger: 0.06 }, 0)
       .set('.init', { autoAlpha: 0 }, 0.5)
@@ -35,19 +35,16 @@ export function IntroCutscene({ state, stage, frame, onFinish, onReveal, ready }
       .set(shot, { flower: 0 }, 1.13)
       .to(shot, { roll: 0.09, rings: 1.16, spin: 4.25, duration: 0.56 }, 1.18)
 
-    // Each incoming word overlaps the outgoing diagonal mask by 50 ms.
-    const cuts = gsap.timeline()
+    // Keep each word still for most of its beat, including the last, fastest cut.
     scope.current!.querySelectorAll<HTMLElement>('.beat').forEach((word, i) => {
-      const duration = durations[i]
-      cuts.fromTo(word, {
-        clipPath: 'polygon(-25% 0,0 0,-25% 100%,-50% 100%)',
-        xPercent: 14, skewX: -18, scaleY: 1.32, scaleX: 0.78,
+      master.fromTo(word, {
+        autoAlpha: 0, xPercent: 10, skewX: -18, scaleY: 1.25, scaleX: 0.82,
       }, {
-        clipPath: closed, xPercent: 0, skewX: 0, scaleY: 1, scaleX: 1, duration,
-      }, i ? '-=0.05' : 0)
-      if (i < montage.length - 1) cuts.to(word, { clipPath: open, duration: 0.05, ease: 'none' })
+        autoAlpha: 1, xPercent: 0, skewX: 0, scaleY: 1, scaleX: 1, duration: 0.07, immediateRender: false,
+      }, beats[i])
+      if (i) master.set(word.previousElementSibling, { autoAlpha: 0 }, beats[i])
     })
-    master.add(cuts, 1.2)
+    master
       .set('.beat', { autoAlpha: 0 }, 1.85)
       .addLabel('impact', 1.85)
       .to(shot, { fov: 45, duration: 0.04, ease: 'steps(1)' }, 1.81)

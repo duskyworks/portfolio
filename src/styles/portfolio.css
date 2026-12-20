@@ -128,7 +128,7 @@ h1.display { font-size: min(16vw, 25svh); margin-left: -0.022em; }
 h1 .snap-text { display: block; width: fit-content; white-space: nowrap; }
 .subtitle {
   display: block;
-  max-width: 38ch;
+  max-width: 30ch;
   text-wrap: pretty;
   margin-top: 2.8svh;
   color: #d0d0d2;
@@ -189,16 +189,17 @@ input[type=range]::-moz-range-thumb { border: 0; border-radius: 0; width: 10px; 
   display: grid;
   grid-template-columns: 9rem 1fr;
   margin: 0;
-  align-items: baseline;
   font-size: clamp(16px, 1.12vw, 19px);
+  border-top: var(--hairline);
 }
-.specs dd { margin: 0; text-wrap: pretty; }
-.specs:not(.system) { row-gap: 12px; }
-.system { align-items: stretch; border-top: var(--hairline); }
-.system > * { padding-block: 10px; border-bottom: var(--hairline); }
-.system dt { display: flex; align-items: center; }
+.specs > * { padding-block: 10px; border-bottom: var(--hairline); }
+.specs dd { margin: 0; text-wrap: pretty; line-height: 1.45; }
+.specs dt { padding-right: 10px; }
+.stack { margin-top: 3svh; }
+.stack dt { color: var(--accent); }
 .switcher { display: flex; align-items: center; gap: 22px; margin-top: 3svh; }
-.switcher b { margin-left: 5px; }
+.switcher > span { min-width: 132px; text-align: center; }
+.switcher b { margin-right: 5px; }
 .contacts { margin: 3svh 0 5svh; display: flex; flex-wrap: wrap; gap: 10px 24px; }
 .email { position: relative; font: 500 16px/1.2 var(--ui); user-select: text; }
 .feedback { position: absolute; top: calc(100% + 5px); left: 0; color: var(--accent); white-space: nowrap; }
@@ -220,7 +221,7 @@ input[type=range]::-moz-range-thumb { border: 0; border-radius: 0; width: 10px; 
 .beat {
   grid-area: 1/1;
   font-size: min(21vw, 39svh);
-  clip-path: polygon(0 0,0 0,0 100%,0 100%);
+  visibility: hidden;
 }
 .progress { position: fixed; inset: auto 0 0; height: 2px; background: var(--accent); transform: scaleX(0); transform-origin: left; }
 
@@ -253,7 +254,7 @@ input[type=range]::-moz-range-thumb { border: 0; border-radius: 0; width: 10px; 
   .copy { width: 100%; background: var(--void); padding-block: 1.5svh; transform-origin: center; }
   .stage { background: radial-gradient(ellipse 80% 40% at 50% 28%, var(--bg-tint), var(--void)); }
   .hero { padding: 48svh var(--gutter) var(--bar); }
-  .hero .copy { width: 100%; background: transparent; }
+  .hero .copy, #contact .copy { width: 100%; background: transparent; }
   .baseline { background: var(--void); }
   h1.display { font-size: min(31vw, 12svh); }
   .studio { margin-bottom: 1.3svh; }
@@ -263,9 +264,15 @@ input[type=range]::-moz-range-thumb { border: 0; border-radius: 0; width: 10px; 
   .copy p { line-height: 1.4; margin-block: 1.8svh; }
   .detail, .pipeline { margin-bottom: 0.8svh; }
   .role { margin-top: 13px; }
+  .tags { gap: 6px; }
+  .tags li { padding: 6px; }
   .contacts { gap: 6px 20px; margin: 2svh 0 5svh; }
-  .system > * { padding-block: 6px; }
-  .specs { grid-template-columns: 38% 1fr; }
+  .specs > * { padding-block: 6px; }
+  .stack { margin-top: 1.5svh; grid-template-columns: 35% 1fr; }
+  .stack dd { line-height: 1.35; }
+  #skills { padding-top: 41svh; }
+  .switcher > span { min-width: 0; }
+  .system { grid-template-columns: 39% 1fr; }
   .switcher { justify-content: space-between; margin-top: 2svh; }
   .switcher .ghost { min-height: 42px; }
 }

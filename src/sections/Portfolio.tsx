@@ -1,6 +1,6 @@
 import { HYADES_REPO_URL, OPENMESH_REPO_URL } from '../config/links'
 import { RevealLabel, SnapText } from '../motion/primitives'
-import { chapters, meshDetail, numberLabel, pipeline, workspaceIndex, type PipelineStep } from '../scene/state'
+import { chapters, meshDetail, numberLabel, pipeline, workspaceIndex, workspaces, type PipelineStep } from '../scene/state'
 import { Arrow } from './Arrow'
 import { EmailButton } from './EmailButton'
 
@@ -41,6 +41,7 @@ function Label({ index }: { index: number }) {
 }
 
 export function Portfolio({ detail, onDetail, step, onStep, workspace, shift, reduced, next }: Props) {
+  const slot = workspaceIndex(workspace)
   return (
     <>
       <section id="home" className="hero">
@@ -102,7 +103,7 @@ export function Portfolio({ detail, onDetail, step, onStep, workspace, shift, re
           </dl>
           <div className="switcher ui" role="group" aria-label="Switch workspace">
             <button className="ghost" onClick={() => shift(-1)}><Arrow direction="left" /> Prev</button>
-            <span aria-live="polite">Workspace <b>{numberLabel(workspaceIndex(workspace) + 1)}</b></span>
+            <span aria-live="polite"><b>{numberLabel(slot + 1)}</b> {workspaces[slot]}</span>
             <button className="ghost" onClick={() => shift(1)}>Next <Arrow direction="right" /></button>
           </div>
         </div>
@@ -119,9 +120,21 @@ export function Portfolio({ detail, onDetail, step, onStep, workspace, shift, re
           </ul>
         </div>
       </section>
-      <section id="contact">
+      <section id="skills">
         <div className="copy">
           <Label index={6} />
+          <h2 className="display">Skills</h2>
+          <dl className="specs stack">
+            <dt>AI &amp; Agents</dt><dd>PyTorch, Computer Vision, GraphRAG, Agentic Workflows, Model Evaluation</dd>
+            <dt>3D &amp; Graphics</dt><dd>Three.js, GLSL Shaders, GSAP, Image-to-3D Pipelines, Mesh Optimization</dd>
+            <dt>Core &amp; Systems</dt><dd>Python, SQL, Docker, Bash, Git, GitHub</dd>
+            <dt>Environment</dt><dd>Arch Linux, Hyprland, Kitty, Zsh, Catppuccin</dd>
+          </dl>
+        </div>
+      </section>
+      <section id="contact">
+        <div className="copy">
+          <Label index={7} />
           <h2 className="display">Contact</h2>
           <div className="contacts">
             <a href="https://github.com/duskyworks">GitHub <Arrow /></a>
